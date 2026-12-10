@@ -7,28 +7,32 @@ order from that collection, and Claude tells you where any record goes, standing
 your phone:
 
 ```text
-You:     Where's Paper Coma – Low Tide?
+You:     Where's Zanov – Green Ray?
 
-Claude:  Main run, under P: after Paper Coma – Driftwood, before Paper Coma – Night Ferry.
+Claude:  Main run, under Z: after Val Young – Seduction, before Zanov – In Course Of Time.
 ```
 
 Hand it a pile after friends have been pulling records, or a photo of the new arrivals:
 
 ```text
-You:     Put these back: Lena Marsh, The Copper Solenoid, Paper Coma – Low Tide.
+You:     Put these back: Essence – Moments In House, The Kyoto Imperial Court Music
+         Orchestra – Gagaku, Admiral Dele Abiodun – It's Time For Juju Music.
 
-Claude:  1. The Copper Solenoid – Fourth Hand Sun → under C: after Cool Harm, before Corvid Lane
-         2. Lena Marsh – Sick Orchard → under M: after Tom Marlow, before Ruby Mason
-         3. Paper Coma – Low Tide → after Driftwood, before Night Ferry
+Claude:  1. Admiral Dele Abiodun & His Top Hitters Band – It's Time For Juju Music →
+            under A, with Abiodun: the very start of the run, before Colonel Abrams
+         2. Essence – Moments In House → under E: after ESG – Step Off,
+            before Ester – Got To Go
+         3. The Kyoto Imperial Court Music Orchestra – Gagaku → under K: after Kraftwerk,
+            before L.A. Dream Team
 ```
 
 And it says why:
 
 ```text
-You:     Why is Nightjar Relay with Teo Berglioni?
+You:     Why is The New Music Consort under Cage?
 
-Claude:  Nightjar Relay is one of Teo Berglioni's names, and you have records under three
-         of them, so they all file together under Berglioni.
+Claude:  It's classical, so it files by composer. Pulse has four: Cage, Cowell,
+         Crawford Seeger and Harrison. You own the most by Cage, so it goes with him.
 ```
 
 People file by surname, bands as written, solo projects with the person once you own more than
