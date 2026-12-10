@@ -7,28 +7,28 @@ order from that collection, and Claude tells you where any record goes, standing
 your phone:
 
 ```text
-You:     Where's Cybotron – Clear?
+You:     Where's Paper Comets – Low Tide?
 
-Claude:  Main run, under C: after Cybotron – Cosmic Cars, before Cybotron – R-9.
+Claude:  Main run, under P: after Paper Comets – Driftwood, before Paper Comets – Night Ferry.
 ```
 
 Hand it a pile after friends have been pulling records, or a photo of the new arrivals:
 
 ```text
-You:     Put these back: Jah Wobble, Billy Idol, Cybotron – Clear.
+You:     Put these back: Lena Marsh, The Copper Saints, Paper Comets – Low Tide.
 
-Claude:  1. Cybotron – Clear → after Cosmic Cars, before R-9
-         2. Billy Idol – Rebel Yell → under I: after Hurl, before Imatran Voima
-         3. Jah Wobble → under W: after Wire – 154, before Robert Wyatt
+Claude:  1. The Copper Saints – Second Hand Sun → under C: after Corvid Lane, before Ada Cross
+         2. Lena Marsh – Paper Orchard → under M: after Tom Marlow, before Ruby Mason
+         3. Paper Comets – Low Tide → after Driftwood, before Night Ferry
 ```
 
 And it says why:
 
 ```text
-You:     Why is Model 500 with Juan Atkins?
+You:     Why is Nightjar Relay with Teo Vance?
 
-Claude:  Model 500 is one of Juan Atkins's names, and you have records under three
-         of them, so they all file together under Atkins.
+Claude:  Nightjar Relay is one of Teo Vance's names, and you have records under three
+         of them, so they all file together under Vance.
 ```
 
 People file by surname, bands as written, solo projects with the person once you own more than
