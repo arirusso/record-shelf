@@ -1,91 +1,71 @@
 # record-shelf
 
-A "smart order" shelving system for a vinyl collection: a read-only [Discogs](https://www.discogs.com)
-MCP server on Vercel, plus a Claude skill that uses it. Ask Claude (on the phone, at the shelf)
-"where is Cybotron?", or hand it a photo of a pile of records and get them back in shelf order with
-the neighbours for each.
+**Ask your record shelf where things go.**
 
-- **Discogs is the source of truth.** No shelf positions are stored. The order is computed from
-  [`rules.md`](rules.md) plus the collection each time, so a hundred new records at once can't break it.
-- **The rules are code**, in [`lib/filing/`](lib/filing), tested in [`tests/`](tests). Hand-made
-  decisions live in [`data/exceptions.json`](data/exceptions.json), keyed by Discogs ID.
-- **The skill** is in [`skill/record-shelf/SKILL.md`](skill/record-shelf/SKILL.md).
+Your records live on [Discogs](https://www.discogs.com). record-shelf works out a browsable shelf
+order from that collection, and Claude tells you where any record goes, standing at the shelf with
+your phone:
 
-## Tools
+```text
+You:     Where's Cybotron – Clear?
 
-| Tool | What it does |
-|---|---|
-| `locate(query)` | Where records file, by any credited name, alias, real name, group member or title, with neighbours |
-| `shelve(items)` | A pile in shelf order, with the records still on the shelf either side of each |
-| `get_collection` | The shelf in order, paged, filterable by run and filing-name prefix |
-| `get_release` | Discogs details for one release, plus where the copy files and why |
-| `shelf_status` | Cache completeness, detected evictions, and auto-decisions worth reviewing |
-
-All tools are read-only. The Discogs client only sends GET requests.
-
-## How data is cached
-
-Per-artist facts (person or group, aliases, members), original years and classical composer
-credits need about 1,500 Discogs calls in total, far too many for one request at 60 calls a
-minute. They're kept in Vercel's [Runtime Cache](https://vercel.com/docs/runtime-cache), behind a
-short in-memory cache:
-
-- **Collection:** before each use, two cheap Discogs calls compare the newest "date added", the
-  item count and each folder's count with the cached copy, and re-download (about 10 calls) only
-  if something changed. Folder counts catch records moved between folders, which is how the
-  optional separate section (`separateFolder` in `data/shelf.json`) is kept.
-- **Artist facts, original years, composer credits:** one cache entry each, long-lived. Missing
-  ones are fetched as needed for the question being answered, and the rest are filled in the
-  background (a run lasts up to 4 minutes, then starts the next one).
-- Answers mark anything whose Discogs data hasn't loaded yet as **provisional**. If Vercel evicts
-  the cache, it refills the same way, and `shelf_status` reports it.
-
-## Endpoint protection
-
-The server lives at `/mcp/<MCP_SECRET>`. Any other path returns 404. The data is public, but the
-Discogs token's rate limit isn't, so the URL is the key: keep it private.
-
-## Local development
-
-```bash
-npm install
+Claude:  Main run, under C: after Cybotron – Cosmic Cars, before Cybotron – R-9.
 ```
 
-Copy `.env.example` to `.env.local` (gitignored) and fill in `DISCOGS_TOKEN`, `DISCOGS_USERNAME`
-and `MCP_SECRET`.
+Hand it a pile after friends have been pulling records, or a photo of the new arrivals:
 
-```bash
-npm test
+```text
+You:     Put these back: Jah Wobble, Billy Idol, Cybotron – Clear.
+
+Claude:  1. Cybotron – Clear → after Cosmic Cars, before R-9
+         2. Billy Idol – Rebel Yell → under I: after Hurl, before Imatran Voima
+         3. Jah Wobble → under W: after Wire – 154, before Robert Wyatt
 ```
 
-```bash
-npm run build && npm start
+And it says why:
+
+```text
+You:     Why is Model 500 with Juan Atkins?
+
+Claude:  Model 500 is one of Juan Atkins's names, and you have records under three
+         of them, so they all file together under Atkins.
 ```
 
-The local endpoint is `http://localhost:3000/mcp/<MCP_SECRET>`. Locally the Runtime Cache falls
-back to memory, so the cache starts empty on each restart. Set `WARM_SECONDS=3000` to let one
-background run fill everything.
+People file by surname, bands as written, solo projects with the person once you own more than
+one of their names, classical by composer, and each artist's records oldest first. The full rules
+are in [`rules.md`](rules.md); your own calls go in [`data/exceptions.json`](data/exceptions.json).
 
-## Deploy
+**Status:** early, a work in progress. The main run (LPs, 10"s, 12"s) is in shelf order; the 7"
+run and a separate friends & self section come later.
 
-1. Push this repo to GitHub and import it into Vercel (framework: Next.js, no build settings needed).
-2. In Vercel → Project → Settings → Environment Variables, add (Production and Preview, marked Sensitive):
-   - `DISCOGS_TOKEN`: a Discogs personal access token (Discogs → Settings → Developers → Generate new token)
-   - `MCP_SECRET`: a new random string (`openssl rand -hex 24`), not the local one
-   - `DISCOGS_USERNAME`: the Discogs user whose collection is shelved
-3. Redeploy.
-4. On claude.ai (web): Settings → Connectors → Add custom connector, URL
+## Get started
+
+You'll need a Discogs account with your collection on it, a free [Vercel](https://vercel.com)
+account, and Claude with custom connectors (claude.ai, desktop or mobile).
+
+1. **Fork this repo** and import it into Vercel. No build settings needed. The exceptions in
+   `data/exceptions.json` are one collection's calls: empty the lists to start fresh.
+2. **Add three environment variables** in Vercel:
+   - `DISCOGS_TOKEN`: a personal access token (Discogs → Settings → Developers)
+   - `DISCOGS_USERNAME`: whose collection to shelve
+   - `MCP_SECRET`: a long random string, e.g. from `openssl rand -hex 24`
+3. **Deploy**, then add a custom connector on claude.ai (Settings → Connectors) with the URL
    `https://<your-project>.vercel.app/mcp/<MCP_SECRET>`.
-5. On claude.ai: Settings → Capabilities → Skills → upload `skill/record-shelf` (zip the folder).
-6. In a chat, ask Claude to run `shelf_status` with `warm: true` once. The first fill takes about
-   30 minutes in the background.
-7. Test from the Android app: "Where is Cybotron?"
+4. **Add the skill:** zip [`skill/record-shelf`](skill/record-shelf) and upload it under
+   Settings → Capabilities → Skills.
+5. **Ask:** "Where is …?" The first answers come quickly; the full shelf takes about half an hour
+   to settle while it reads Discogs in the background.
 
-The Discogs token has full access to the Discogs account (Discogs has no read-only tokens), so
-keep it only in `.env.local` and Vercel. Revoke it any time under Discogs → Settings → Developers.
+## Good to know
 
-## Project notes
+- **Discogs is the source of truth.** Nothing is stored about where records sit: add or move a
+  record on Discogs and the order follows.
+- **It only reads.** The server never changes your Discogs account. Your token can, so keep it in
+  Vercel and nowhere else.
+- **The URL is the key.** Anyone with it can query your shelf, so keep it private.
+- **It's free to run** on Vercel's Hobby plan.
 
-- `rules.md`: the filing rules.
-- `HISTORY.md`: why things are the way they are.
-- `BACKLOG.md`: what's next.
+## More
+
+- [How it works](docs/how-it-works.md): tools, caching, local development.
+- [The rules](rules.md), [the history](HISTORY.md) and [the backlog](BACKLOG.md).
