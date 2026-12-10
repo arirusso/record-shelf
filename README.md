@@ -35,8 +35,7 @@ People file by surname, bands as written, solo projects with the person once you
 one of their names, classical by composer, and each artist's records oldest first. The full rules
 are in [`rules.md`](rules.md); your own calls go in [`data/exceptions.json`](data/exceptions.json).
 
-**Status:** early, a work in progress. The main run (LPs, 10"s, 12"s) is in shelf order; the 7"
-run and a separate friends & self section come later.
+**Status:** early, a work in progress.
 
 ## Get started
 
