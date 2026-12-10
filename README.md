@@ -7,19 +7,23 @@ order from that collection, and Claude tells you where any record goes, standing
 your phone:
 
 ```text
-You:     Where's Cybotron – Clear?
+You:     Where's Zanov – Green Ray?
 
-Claude:  Main run, under C: after Cybotron – Cosmic Cars, before Cybotron – R-9.
+Claude:  Main run, under Z: after Val Young – Seduction, before Zanov – In Course Of Time.
 ```
 
 Hand it a pile after friends have been pulling records, or a photo of the new arrivals:
 
 ```text
-You:     Put these back: Jah Wobble, Billy Idol, Cybotron – Clear.
+You:     Put these back: Essence – Moments In House, The Kyoto Imperial Court Music
+         Orchestra – Gagaku, Admiral Dele Abiodun – It's Time For Juju Music.
 
-Claude:  1. Cybotron – Clear → after Cosmic Cars, before R-9
-         2. Billy Idol – Rebel Yell → under I: after Hurl, before Imatran Voima
-         3. Jah Wobble → under W: after Wire – 154, before Robert Wyatt
+Claude:  1. Admiral Dele Abiodun & His Top Hitters Band – It's Time For Juju Music →
+            under A, with Abiodun: the very start of the run, before Colonel Abrams
+         2. Essence – Moments In House → under E: after ESG – Step Off,
+            before Ester – Got To Go
+         3. The Kyoto Imperial Court Music Orchestra – Gagaku → under K: after Kraftwerk,
+            before L.A. Dream Team
 ```
 
 And it says why:
