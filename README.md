@@ -46,24 +46,17 @@ account, and Claude with custom connectors (claude.ai, desktop or mobile).
 1. **Fork this repo** and import it into Vercel. No build settings needed. The exceptions in
    `data/exceptions.json` are one collection's calls: empty the lists to start fresh.
 2. **Add three environment variables** in Vercel:
-   - `DISCOGS_TOKEN`: a personal access token (Discogs → Settings → Developers)
+   - `DISCOGS_TOKEN`: a personal access token (Discogs → Settings → Developers). The server
+     only reads, but the token itself can change your account, so keep it in Vercel only.
    - `DISCOGS_USERNAME`: whose collection to shelve
    - `MCP_SECRET`: a long random string, e.g. from `openssl rand -hex 24`
 3. **Deploy**, then add a custom connector on claude.ai (Settings → Connectors) with the URL
-   `https://<your-project>.vercel.app/mcp/<MCP_SECRET>`.
+   `https://<your-project>.vercel.app/mcp/<MCP_SECRET>`. Anyone with this URL can query your
+   shelf, so keep it private.
 4. **Add the skill:** zip [`skill/record-shelf`](skill/record-shelf) and upload it under
    Settings → Capabilities → Skills.
 5. **Ask:** "Where is …?" The first answers come quickly; the full shelf takes about half an hour
    to settle while it reads Discogs in the background.
-
-## Good to know
-
-- **Discogs is the source of truth.** Nothing is stored about where records sit: add or move a
-  record on Discogs and the order follows.
-- **It only reads.** The server never changes your Discogs account. Your token can, so keep it in
-  Vercel and nowhere else.
-- **The URL is the key.** Anyone with it can query your shelf, so keep it private.
-- **It's free to run** on Vercel's Hobby plan.
 
 ## More
 
