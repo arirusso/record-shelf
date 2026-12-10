@@ -7,28 +7,28 @@ order from that collection, and Claude tells you where any record goes, standing
 your phone:
 
 ```text
-You:     Where's Paper Comets – Low Tide?
+You:     Where's Paper Coma – Low Tide?
 
-Claude:  Main run, under P: after Paper Comets – Driftwood, before Paper Comets – Night Ferry.
+Claude:  Main run, under P: after Paper Coma – Driftwood, before Paper Coma – Night Ferry.
 ```
 
 Hand it a pile after friends have been pulling records, or a photo of the new arrivals:
 
 ```text
-You:     Put these back: Lena Marsh, The Copper Saints, Paper Comets – Low Tide.
+You:     Put these back: Lena Marsh, The Copper Solenoid, Paper Coma – Low Tide.
 
-Claude:  1. The Copper Saints – Second Hand Sun → under C: after Corvid Lane, before Ada Cross
-         2. Lena Marsh – Paper Orchard → under M: after Tom Marlow, before Ruby Mason
-         3. Paper Comets – Low Tide → after Driftwood, before Night Ferry
+Claude:  1. The Copper Solenoid – Fourth Hand Sun → under C: after Coal Harbour, before Corvid Lane
+         2. Lena Marsh – Sick Orchard → under M: after Tom Marlow, before Ruby Mason
+         3. Paper Coma – Low Tide → after Driftwood, before Night Ferry
 ```
 
 And it says why:
 
 ```text
-You:     Why is Nightjar Relay with Teo Vance?
+You:     Why is Nightjar Relay with Teo Berglioni?
 
-Claude:  Nightjar Relay is one of Teo Vance's names, and you have records under three
-         of them, so they all file together under Vance.
+Claude:  Nightjar Relay is one of Teo Berglioni's names, and you have records under three
+         of them, so they all file together under Berglioni.
 ```
 
 People file by surname, bands as written, solo projects with the person once you own more than
