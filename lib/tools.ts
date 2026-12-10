@@ -4,7 +4,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { callsThisInstance } from "./discogs/client";
 import { creditedLine, neighbours } from "./filing/shelf";
-import { resolveOne, search } from "./match";
+import { confidentSuggestion, resolveOne, search, searchTextFor, suggest, type Suggestion } from "./match";
 import {
   exceptions,
   loadState,
@@ -58,7 +58,13 @@ function footer(state: State, warming: boolean) {
   const pending = want.artistIds.length + want.masterIds.length + want.releaseIds.length;
   return {
     ...(state.notes.length ? { notes: state.notes } : {}),
-    ...(pending ? { stillLoading: `${pending} Discogs lookups pending${warming ? ", filling in the background" : ""}` } : {}),
+    ...(pending
+      ? {
+          stillLoading:
+            `${pending} Discogs lookups pending${warming ? ", filling in the background" : ""}. ` +
+            "This only affects exact places (marked provisional); every record can already be found.",
+        }
+      : {}),
   };
 }
 
@@ -77,9 +83,18 @@ export function registerTools(server: McpServer) {
     async ({ query }) => {
       const deadline = Date.now() + ANSWER_BUDGET_MS;
       const state = await loadState(deadline);
-      let hits = search(shelfOf(state), state.artists, query);
-      const shelf = await settle(state, hits.slice(0, 30).map((h) => h.entry.item), deadline);
-      hits = search(shelf, state.artists, query);
+      // Nothing matched: try the closest name, if one is clearly it (misheard or misspelled).
+      const find = (sh: ShelfEntry[]) => {
+        const direct = search(sh, state.artists, query);
+        if (direct.length) return { hits: direct, suggestions: [] as Suggestion[], assumed: undefined };
+        const suggestions = suggest(sh, query);
+        const assumed = confidentSuggestion(suggestions);
+        return { hits: assumed ? search(sh, state.artists, searchTextFor(assumed)) : [], suggestions, assumed };
+      };
+      let found = find(shelfOf(state));
+      const shelf = await settle(state, found.hits.slice(0, 30).map((h) => h.entry.item), deadline);
+      found = find(shelf);
+      const { hits, suggestions, assumed } = found;
       const warming = warmInBackground(state);
 
       const groups = new Map<string, typeof hits>();
@@ -89,7 +104,22 @@ export function registerTools(server: McpServer) {
       }
       return text({
         query,
+        ...(assumed
+          ? { assumedYouMeant: `${assumed.text} (nothing matched "${query}" exactly; this is the closest)` }
+          : {}),
         found: hits.length,
+        ...(!hits.length
+          ? {
+              nothingMatched:
+                "Every record in the collection is already searchable, so this isn't about loading. " +
+                (suggestions.length
+                  ? "The name may be misspelled or misheard: offer didYouMean."
+                  : "It may not be in the Discogs collection as vinyl, or the name is too far off to guess."),
+              ...(suggestions.length
+                ? { didYouMean: suggestions.map((x) => (x.kind === "record" ? x.text : `${x.text} (e.g. ${label(x.example)})`)) }
+                : {}),
+            }
+          : {}),
         groups: [...groups.values()].map((g) => {
           const all = shelf.filter((e) => e.section === g[0].entry.section && e.identity.key === g[0].entry.identity.key);
           const span = neighbours(shelf, all[0], new Set(all));
@@ -135,7 +165,16 @@ export function registerTools(server: McpServer) {
     async ({ items }) => {
       const deadline = Date.now() + ANSWER_BUDGET_MS;
       const state = await loadState(deadline);
-      const resolve = (shelf: ShelfEntry[]) => items.map((t) => ({ text: t, ...resolveOne(shelf, state.artists, t) }));
+      // Misheard or misspelled lines resolve to the closest record when one is clearly it.
+      const resolve = (shelf: ShelfEntry[]) =>
+        items.map((t) => {
+          const direct = resolveOne(shelf, state.artists, t);
+          if (direct.best || direct.candidates.length) return { text: t, ...direct };
+          const assumed = confidentSuggestion(suggest(shelf, t));
+          if (!assumed) return { text: t, ...direct };
+          const via = resolveOne(shelf, state.artists, searchTextFor(assumed));
+          return via.best ? { text: t, ...via, assumed: assumed.text } : { text: t, ...direct };
+        });
       const first = resolve(shelfOf(state));
       const shelf = await settle(state, first.flatMap((r) => (r.best ? [r.best.item] : [])), deadline);
       const resolved = resolve(shelf);
@@ -150,7 +189,14 @@ export function registerTools(server: McpServer) {
           : a.position - b.position,
       );
       return text({
-        inShelfOrder: ordered.map((e, i) => ({ step: i + 1, ...describe(e, pile, shelf) })),
+        inShelfOrder: ordered.map((e, i) => {
+          const r = resolved.find((x) => x.best === e && "assumed" in x);
+          return {
+            step: i + 1,
+            ...describe(e, pile, shelf),
+            ...(r ? { assumedYouMeant: `"${r.text}" read as ${label(e)}` } : {}),
+          };
+        }),
         ...(unplaced.length ? { notInShelfOrderYet: unplaced.map((e) => describe(e)) } : {}),
         notFound: resolved
           .filter((r) => !r.best)
@@ -158,7 +204,12 @@ export function registerTools(server: McpServer) {
             text: r.text,
             ...(r.candidates.length
               ? { didYouMean: r.candidates.map((c) => `${label(c)} [release ${c.item.releaseId}]`) }
-              : { hint: "not in the Discogs collection as vinyl; add it on Discogs first, or check the spelling" }),
+              : (() => {
+                  const close = [...new Map(suggest(shelf, r.text, 6).map((x) => [x.example.item.releaseId, x.example])).values()].slice(0, 3);
+                  return close.length
+                    ? { didYouMean: close.map((x) => `${label(x)} [release ${x.item.releaseId}]`) }
+                    : { hint: "not in the Discogs collection as vinyl; add it on Discogs first, or check the spelling" };
+                })()),
           })),
         ...footer(state, warming),
       });

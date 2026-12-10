@@ -42,8 +42,13 @@ Results may carry:
 - `(place not final yet)` on a neighbour: same, for the neighbour.
 - `review`: a judgement call the rules made automatically (an alias, a possible stage name, a
   person/group Discogs doesn't specify). Mention it only when it matters to the question.
-- `stillLoading`: background filling is in progress. If most answers are provisional, call
-  `shelf_status` with `warm: true` once and tell the user it takes about 15 to 30 minutes the first time.
+- `stillLoading`: background filling is in progress. It only refines exact places: every record
+  in the collection can already be found, so never blame loading when a record isn't found. If
+  most answers are provisional, call `shelf_status` with `warm: true` once and tell the user it
+  takes about 15 to 30 minutes the first time.
+- `assumedYouMeant`: nothing matched exactly, so the server answered for the closest name. Say
+  so in passing ("Assuming you mean For Carnation: …").
+- `didYouMean`: nothing matched; these are the closest names. Offer them, shortest first.
 
 ## "Where is X?"
 
@@ -54,7 +59,10 @@ Call `locate`. Answer with the filing name and neighbours, e.g.:
 
 If the query matched through an alias or membership (`matchedVia`), say so: "Juan Atkins →
 the Model 500 records file under **Atkins**; Cybotron (a group with Atkins in it) files under **C**."
-If nothing matched, say it's not in the Discogs collection as vinyl.
+If nothing matched and there's no `didYouMean`, say it's not in the Discogs collection as vinyl.
+
+Requests often come by voice, so names may arrive misheard ("Four Carnations" for For Carnation).
+The server suggests close matches; offer those rather than asking the user to spell it.
 
 ## Cleanup mode
 
