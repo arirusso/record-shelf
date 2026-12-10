@@ -17,7 +17,7 @@ Hand it a pile after friends have been pulling records, or a photo of the new ar
 ```text
 You:     Put these back: Lena Marsh, The Copper Solenoid, Paper Coma – Low Tide.
 
-Claude:  1. The Copper Solenoid – Fourth Hand Sun → under C: after Coal Harbour, before Corvid Lane
+Claude:  1. The Copper Solenoid – Fourth Hand Sun → under C: after Cool Harm, before Corvid Lane
          2. Lena Marsh – Sick Orchard → under M: after Tom Marlow, before Ruby Mason
          3. Paper Coma – Low Tide → after Driftwood, before Night Ferry
 ```
