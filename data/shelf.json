@@ -1,0 +1,9 @@
+{
+  "orderedRuns": [
+    "main"
+  ],
+  "row2StartReleaseId": null,
+  "separateFolder": null,
+  "separateLabel": "friends & self",
+  "note": "row2StartReleaseId: Discogs release ID of the first record on row 2 of the main run (null = no row estimate). separateFolder: name of the Discogs collection folder whose records form the separate section, shelved apart in all formats (null = no separate section). separateLabel: what to call that section. orderedRuns: which runs the tools give places for (main, sevens, separate); records in other runs are found but not placed."
+}

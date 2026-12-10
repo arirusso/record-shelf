@@ -1,0 +1,123 @@
+# Shelving rules
+
+The point: the shelves should be easy to browse in person. Friends should feel encouraged to
+look, and find some sense of order.
+
+Discogs is the source of truth. No shelf positions are stored anywhere: the order is computed
+from these rules plus the Discogs collection every time, so a big influx can't break anything.
+The code is in `lib/filing/`; the tests in `tests/filing.test.ts` are built from the examples here.
+
+## Scope
+
+Vinyl only. CD, CDr, File, VHS, DVD and Laserdisc are ignored. A release that comes with both
+an LP and a CD counts as vinyl.
+
+## Runs
+
+- **Main run:** LPs, 10"s, 12" singles and EPs, and LPs that come with a bonus 7".
+- **7" run:** 7"s, multi-7" sets and 7" boxes, in their own separate run.
+- **Friends & self section** (optional): records friends gave the collector, plus the collector's
+  own releases, in every format, shelved apart from both runs. Records by friends that were
+  bought stay in the main or 7" run.
+
+All three use the same ordering rules.
+
+**For now only the main run is placed.** `orderedRuns` in `data/shelf.json` lists the runs the
+tools give places for (currently `["main"]`). Records in the 7" run and the friends & self section
+are still found and named by run, but get no neighbours until their run is added to the list.
+
+The friends & self section is defined by a Discogs collection folder: a record is in the section
+exactly when it's in that folder, so moving a record in or out happens on Discogs. `data/shelf.json`
+names the folder (`separateFolder`; `null` = no section) and what to call it (`separateLabel`).
+Records in the section don't count toward "owns the most of" (see Collaborations), because they're
+shelved apart. The row estimate covers only the main run.
+
+## Main order: alphabetical by filing name
+
+- Ignore a leading "The": The Cramps → **C**.
+- Strip Discogs disambiguation suffixes like "(2)". Ignore accents (Adé sorts as Ade).
+- Numbers sort before letters.
+- People file by surname: Roy Ayers → **Ayers, Roy**. Particles are dropped from the sort:
+  Ludwig van Beethoven → **Beethoven**. "Jr." and "Sr." are ignored.
+- Honorifics are dropped before a full name (King Sunny Adé → **A**), but kept when they're part
+  of a stage name, meaning only one word would be left (Captain Beefheart → **C**, Dr. John → **D**).
+  "Duke" and "Count" aren't treated as honorifics: Duke Ellington → **E**, Count Basie → **B**.
+- Cyrillic names get a transliterated filing name (simple BGN/PCGN-style): Иосиф Уссер → **Usser, Iosif**.
+
+## Aliases and groups
+
+- A solo project name files under the person's surname **only when the collector owns records under two or
+  more of that person's names**: Model 500, Triple XXX and Audio Tech → **Atkins**; Psyche and Carl
+  Craig → **Craig**; Arpanet and Glass Domain → **Donald**. With only one of their names, a project
+  files as written: Rhythim Is Rhythim at **R** (no other Derrick May), Grouper at **G**. This is
+  computed from the collection, so buying a second name moves both. ("Converge" is the test: does
+  filing under the person bring disparate releases together?)
+- A project name is one that shares no word with the person's Discogs real name. A name that shares
+  one is the person's own name and never moves: Alice Coltrane (née McLeod) → **Coltrane**, David
+  Bowie (David Jones) → **Bowie**, Prince → **P**.
+- Groups keep their own name: Cybotron → **C**. A group is never filed under one member.
+- Bands named after their leader file under the leader: John Coltrane Quartet → **Coltrane**,
+  Roy Ayers Ubiquity → **Ayers**, Jimi Hendrix Experience → **Hendrix**, Jeff Lorber Fusion →
+  **Lorber**. The server detects this when the band's name starts with a member's full name.
+- Exceptions: Band of Gypsys → **Hendrix**; The Tony Williams Lifetime → **L** (as "Lifetime");
+  Captain Beefheart & His Magic Band → **C**; Model 500 → **Atkins** (Discogs calls it a group);
+  Aerial M and Papa M → **Papa M**, for now.
+
+## Classical
+
+Filed by composer, mixed in with everything else. There is no separate classical section. A
+record tagged Classical files under the composer credited on Discogs ("Composed By"). If Discogs
+lists no composer, it files by performer and shows up in the review list.
+
+## Collaborations, splits, mixed composers
+
+File under whichever credited name the collector owns the most vinyl of, to avoid fragmentation. On a tie,
+the first-named. Aliases and leader bands count toward the person they file under.
+
+## Various
+
+Various, Unknown Artist and No Artist all file together as **Various** at V, sorted by title.
+
+## Within one filing name
+
+Chronological by original release year (the Discogs master's year, not the pressing year), then
+by title. Records without a master use their pressing year.
+
+## Row estimate
+
+There are two long rows in the main run. `data/shelf.json` holds one value: the Discogs release
+ID of the first record on row 2. Everything before it is row 1. Leave it `null` for no estimate.
+
+## When Discogs doesn't say
+
+- An artist Discogs doesn't mark as a person (real name) or a group (members) files by name as
+  written, and goes on the review list until an exception says which it is (`kind`).
+- A person whose Discogs real name shares no word with their name (Sun Ra, real name Herman Poole
+  Blount) is filed by "surname" (Ra) and goes on the review list as a possible stage name.
+
+## Exceptions
+
+`data/exceptions.json`, keyed by Discogs ID so a renamed artist or retitled release keeps its
+exception. Two kinds:
+
+```json
+{
+  "artists": {
+    "298013": { "name": "The Tony Williams Lifetime", "fileAs": "Lifetime", "why": "..." },
+    "<id>":   { "name": "Band Of Gypsys", "fileWith": 110593, "why": "files with Jimi Hendrix" }
+  },
+  "releases": {
+    "<release id>": { "title": "...", "fileAs": "Hendrix, Jimi", "section": "main", "why": "..." }
+  }
+}
+```
+
+- `fileAs` is the filing name as it would read on a divider card, e.g. "Lifetime" or "Ayers, Roy".
+  It's compared ignoring case, accents and punctuation, so "Ayers, Roy" files together with Roy Ayers.
+- `fileWith` files an artist wherever another artist (by Discogs ID) files.
+- `kind` says whether an artist is a `"person"` (files by surname) or a `"group"` (files as
+  written), for artists Discogs doesn't describe, e.g. `{ "name": "Laurie Spiegel", "kind": "person" }`.
+- `why` records the decision in the collector's words.
+
+The list grows over time. When a new filing question comes up, the skill offers options,
+including how libraries would handle it, the collector picks, and the choice is recorded here.

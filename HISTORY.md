@@ -1,0 +1,51 @@
+# History
+
+Decisions that shaped the project, newest last. Individual filing calls are recorded with their
+reasons in `data/exceptions.json`; the rules themselves are in `rules.md`.
+
+## 2026-12-08: design
+
+- **Discogs is the source of truth.** No database and no stored positions: the order is
+  recomputed from the collection and the rules on every request, so a big influx of records just
+  produces a new order.
+- **The ordering logic lives in the server**, not in the skill, so every client gets the same
+  answer. Tools: `locate`, `shelve`, `get_collection`, `get_release`, `shelf_status`.
+- **Read-only, GET-only Discogs client.** A Discogs personal token has full account access,
+  selling included, so the server never sends anything but GET.
+- **The endpoint is protected by a secret path segment** (`/mcp/<secret>`); a wrong secret gets a
+  plain 404.
+- **Caching:** Vercel Runtime Cache behind an in-memory layer. The collection is checked with one
+  cheap call (item count and newest "date added") and re-downloaded only when it changed. Artist
+  facts are never re-checked: they rarely change, and Discogs stays authoritative.
+- **Formats:** 12" singles and EPs, 10"s and LPs with a bonus 7" share the main run. Only pure 7"s
+  (including 7" boxes) form the separate 7" run.
+- **"Owns the most of"** (for collaborations) counts vinyl only.
+
+## 2026-12-09: filing rules from the first full run
+
+- **Solo projects** file under the person's surname only when the collection has records under
+  two or more of their names (Model 500 + Triple XXX → Atkins). With one name, the project files
+  as written (Grouper at G, Aphex Twin at A), until a second name arrives.
+- **Real performers aren't moved to their legal names.** An alias that shares no words with the
+  performing name no longer pulls it to a real name (Bowie stays under Bowie).
+- **Stage names that look like first name + surname** file by the last word (Iggy Pop at P, Billy
+  Idol at I, Jah Wobble at W, Tom Verlaine at V).
+- **Names starting with a title:** title + real surname files by surname (King Sunny Adé at A);
+  title + made-up word files as written (Captain Beefheart at C, Duke Bootee at D).
+- **Person-or-group questions** that Discogs leaves open were settled one by one and recorded as
+  `kind` exceptions; ensemble words (orchestra, band, gamelan, …) count as groups automatically.
+- **The review list** only flags decisions that change where a record files; it went from 123
+  items to none.
+- **No personal names in the repo.** Docs say "the collector" (the skill says "the user"); the
+  Discogs username comes only from `DISCOGS_USERNAME`.
+
+## 2026-12-09: sections and launch scope
+
+- **Friends & self section:** records given by friends plus the collector's own releases, all
+  formats, shelved apart. Defined by a Discogs collection folder, so moving a record in or out
+  happens on Discogs. The change check also compares folder counts, since a move changes neither
+  the item count nor the newest date. These records don't count toward "owns the most of".
+  Records by friends that were bought stay in the main runs.
+- **Launch scope:** only the main run is placed by the tools (`orderedRuns: ["main"]`). The 7" run
+  and the friends & self section are found and named, but shelved by hand for now.
+- **Row estimate** waits until the main run has been physically re-ordered.

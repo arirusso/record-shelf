@@ -1,0 +1,220 @@
+{
+  "artists": {
+    "298013": {
+      "name": "The Tony Williams Lifetime",
+      "fileAs": "Lifetime",
+      "why": "The band files as Lifetime, not under Williams"
+    },
+    "119009": {
+      "name": "Captain Beefheart",
+      "fileAs": "Captain Beefheart",
+      "why": "Stage name; the honorific is part of it (Discogs lists real name Don Van Vliet)"
+    },
+    "262041": {
+      "name": "Band Of Gypsys",
+      "fileWith": 110593,
+      "why": "Band of Gypsys files with Jimi Hendrix"
+    },
+    "2213090": {
+      "name": "Captain Beefheart & His Magic Band",
+      "fileWith": 119009,
+      "why": "Files with Captain Beefheart, at C"
+    },
+    "1141": {
+      "name": "Model 500",
+      "fileAs": "Atkins, Juan",
+      "why": "Model 500 → Atkins (Discogs lists it as a group with live members)"
+    },
+    "30391": {
+      "name": "Papa M",
+      "fileAs": "Papa M",
+      "why": "David Pajo's projects file together under Papa M (for now), not Pajo"
+    },
+    "68469": {
+      "name": "Aerial M",
+      "fileAs": "Papa M",
+      "why": "Files with Papa M (for now)"
+    },
+    "3288": {
+      "name": "Man Parrish",
+      "kind": "person",
+      "why": "Files by surname, at P (Discogs real name Manuel Joseph Parrish)"
+    },
+    "29889": {
+      "name": "Connie Case",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "32206": {
+      "name": "Laurie Spiegel",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "108095": {
+      "name": "Craig Leon",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "201465": {
+      "name": "Paul Lawrence Jones III",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "219581": {
+      "name": "Thomas Brown III",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "440163": {
+      "name": "Angus Maclaurin",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "723922": {
+      "name": "Nellie Echaluk",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "811461": {
+      "name": "Central Unit (2)",
+      "kind": "group",
+      "why": "Files as written"
+    },
+    "814567": {
+      "name": "Jim Rafferty",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "997233": {
+      "name": "Komarken Electronics",
+      "kind": "group",
+      "why": "Files as written"
+    },
+    "1044025": {
+      "name": "Koharu Kisaragi",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "1666684": {
+      "name": "Bhimsen Joshi",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "1851755": {
+      "name": "Alanis Obomsawin",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "1975098": {
+      "name": "Tony Deshawn",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "2348919": {
+      "name": "Kishori Amonkar",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "2790741": {
+      "name": "Jahiliyya Fields",
+      "kind": "group",
+      "why": "Files as written"
+    },
+    "2922436": {
+      "name": "Frank Brink",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "3279569": {
+      "name": "Aïsha Devi",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "3567634": {
+      "name": "Sarah Davachi",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "4675240": {
+      "name": "William Ekomiac",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "4678669": {
+      "name": "Lucassie Koperqualuk",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "4678726": {
+      "name": "Philippe McKenzie",
+      "kind": "person",
+      "why": "A person; files by surname"
+    },
+    "11073": {
+      "name": "Iggy Pop",
+      "kind": "person",
+      "why": "By surname, at P"
+    },
+    "21918": {
+      "name": "Duke Bootee",
+      "fileAs": "Duke Bootee",
+      "why": "Title + made-up word, so as written at D (like Captain Beefheart at C); real name Edward G. Fletcher"
+    },
+    "93112": {
+      "name": "Cosey Fanni Tutti",
+      "kind": "person",
+      "why": "By surname, at T"
+    },
+    "113688": {
+      "name": "Ric Ocasek",
+      "kind": "person",
+      "why": "By surname, at O"
+    },
+    "179184": {
+      "name": "Twins Seven Seven",
+      "fileAs": "Twins Seven Seven",
+      "why": "As written, at T (libraries use direct order)"
+    },
+    "258562": {
+      "name": "Tom Verlaine",
+      "kind": "person",
+      "why": "By surname, at V"
+    },
+    "453101": {
+      "name": "Komputer Kid",
+      "fileAs": "Komputer Kid",
+      "why": "As written, at K (Kid is not a surname)"
+    },
+    "486432": {
+      "name": "Alla Rakha",
+      "kind": "person",
+      "why": "By surname, at R"
+    },
+    "921104": {
+      "name": "K.R.T. Wasitodipuro",
+      "kind": "person",
+      "why": "K.R.T. is a Javanese court title, so files at W"
+    },
+    "2492979": {
+      "name": "Gendèr Wayang",
+      "kind": "group",
+      "why": "A gamelan form, files as written at G"
+    },
+    "46373": {
+      "name": "Billy Idol",
+      "fileAs": "Idol, Billy",
+      "why": "Stage name filed by its surname-like last word, at I (like Iggy Pop at P); real name William Broad"
+    },
+    "3476": {
+      "name": "Jah Wobble",
+      "fileAs": "Wobble, Jah",
+      "why": "Stage name filed by its surname-like last word, at W (like Iggy Pop at P); real name John Wardle"
+    },
+    "2446": {
+      "name": "Mr. Fingers",
+      "fileAs": "Heard, Larry",
+      "why": "Larry Heard's project, filed under Heard (for now)"
+    }
+  },
+  "releases": {}
+}
