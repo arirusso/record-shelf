@@ -29,10 +29,10 @@ Claude:  1. Admiral Dele Abiodun & His Top Hitters Band – It's Time For Juju M
 And it says why:
 
 ```text
-You:     Why is The New Music Consort under Cage?
+You:     Why is Model 500 with Juan Atkins?
 
-Claude:  It's classical, so it files by composer. Pulse has four: Cage, Cowell,
-         Crawford Seeger and Harrison. You own the most by Cage, so it goes with him.
+Claude:  Model 500 is one of Juan Atkins's names, and you have records under three
+         of them, so they all file together under Atkins.
 ```
 
 People file by surname, bands as written, solo projects with the person once you own more than
