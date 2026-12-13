@@ -1,67 +1,116 @@
-// Slow-moving Discogs facts, each kind kept as one cache entry (one read per request, and
-// read on every request, so it stays the most recently used thing Vercel would evict).
+// Slow-moving Discogs facts, each kind kept as one entry. The durable copy (lib/store/durable.ts)
+// is the real one when it's set up; the runtime cache is the fallback.
 
 import type { ArtistFacts, NamedRef, ReleaseCredits } from "../types";
 import { DiscogsError, discogsGet, type GetOptions } from "../discogs/client";
-import { cacheGet, cacheSet, DAY, forgetLocal } from "./cache";
+import { cacheGet, cacheSet, DAY } from "./cache";
+import { durableConfigured, durableRead, durableWrite } from "./durable";
 
 interface Blob<T> {
   entries: Record<string, T>;
+  /** When this copy was started from nothing. A recent date on an old install means it was lost. */
+  since?: string;
 }
-interface Meta {
-  counts: Record<string, number>;
-  evictions: { at: string; what: string; had: number; found: number }[];
-}
+type Source = "durable" | "runtime cache";
 
-class FactStore<T> {
-  constructor(private key: string, private ttlDays: number) {}
+const MEMORY_MS = 60_000;
+const TTL_DAYS = 365;
+
+export class FactStore<T> {
+  private memory: { blob: Blob<T>; until: number } | undefined;
+  private source: Source = "runtime cache";
+  private problem: string | undefined;
+
+  constructor(private key: string) {}
 
   async load(): Promise<Map<number, T>> {
-    const blob = await cacheGet<Blob<T>>(this.key, 60_000);
-    const map = new Map<number, T>();
-    for (const [id, v] of Object.entries(blob?.entries ?? {})) map.set(Number(id), v);
-    await noteEvictions(this.key, map.size);
-    return map;
+    if (!this.memory || this.memory.until <= Date.now()) {
+      const blob = await this.read();
+      // A failed read looks empty; what this instance already knew is better than nothing.
+      if (blob || !this.memory) this.remember(blob ?? { entries: {} });
+    }
+    return new Map(Object.entries(this.memory!.blob.entries).map(([id, v]) => [Number(id), v]));
   }
 
   /** Re-reads the shared copy before writing so two instances don't drop each other's work. */
   async merge(found: Map<number, T>) {
     if (found.size === 0) return;
-    forgetLocal(this.key);
-    const current = (await cacheGet<Blob<T>>(this.key, 60_000)) ?? { entries: {} };
-    const entries = { ...current.entries };
-    for (const [id, v] of found) entries[String(id)] = v;
-    await cacheSet(this.key, { entries }, this.ttlDays * DAY, 60_000);
-    await setCount(this.key, Object.keys(entries).length);
+    const fresh = Object.fromEntries(found) as Record<string, T>;
+    const blob = (await this.writeDurable(fresh)) ?? this.combine(await this.fromCache(), fresh);
+    this.remember(blob);
+    await cacheSet(this.key, blob, TTL_DAYS * DAY, 0);
+  }
+
+  status() {
+    return {
+      entries: Object.keys(this.memory?.blob.entries ?? {}).length,
+      startedEmptyAt: this.memory?.blob.since,
+      source: this.source,
+      problem: this.problem,
+    };
+  }
+
+  private remember(blob: Blob<T>) {
+    this.memory = { blob, until: Date.now() + MEMORY_MS };
+  }
+
+  private combine(base: Blob<T> | null, fresh: Record<string, T>): Blob<T> {
+    const since = base ? base.since : new Date().toISOString();
+    return { entries: { ...base?.entries, ...fresh }, ...(since ? { since } : {}) };
+  }
+
+  private fromCache() {
+    return cacheGet<Blob<T>>(this.key, 0);
+  }
+
+  private async read(): Promise<Blob<T> | null> {
+    if (durableConfigured()) {
+      try {
+        const stored = await durableRead<Blob<T>>(this.key);
+        this.use("durable");
+        if (stored) return stored.value;
+      } catch (err) {
+        this.use("runtime cache", err);
+        return this.fromCache();
+      }
+      // First use of the durable store: start it from whatever the cache still has.
+      const cached = await this.fromCache();
+      return cached && Object.keys(cached.entries).length ? ((await this.writeDurable({}, cached)) ?? cached) : cached;
+    }
+    this.use("runtime cache");
+    return this.fromCache();
+  }
+
+  /** Adds to the durable copy and returns the result, or null if there isn't one or it can't be reached. */
+  private async writeDurable(fresh: Record<string, T>, seed?: Blob<T>): Promise<Blob<T> | null> {
+    if (!durableConfigured()) return null;
+    try {
+      for (let attempt = 0; ; attempt++) {
+        // If this read fails we must not write: that would replace everything with just `fresh`.
+        const stored = await durableRead<Blob<T>>(this.key);
+        const blob = this.combine(stored?.value ?? seed ?? (await this.fromCache()), fresh);
+        const version = attempt >= 3 ? "overwrite" : (stored?.etag ?? null);
+        if (await durableWrite(this.key, blob, version)) {
+          this.use("durable");
+          return blob;
+        }
+      }
+    } catch (err) {
+      this.use("runtime cache", err);
+      return null;
+    }
+  }
+
+  private use(source: Source, err?: unknown) {
+    this.source = source;
+    this.problem = err ? `durable store unavailable: ${(err as Error).message}` : undefined;
+    if (err) console.warn(`${this.key}: ${this.problem}`);
   }
 }
 
-export const artistStore = new FactStore<ArtistFacts>("artists", 90);
-export const masterStore = new FactStore<number>("master-years", 365);
-export const creditStore = new FactStore<ReleaseCredits>("credits", 365);
-
-// Eviction detection: remember how many entries each store had; if a later read finds far
-// fewer, Vercel dropped them. shelf_status reports it.
-const META = "meta";
-async function readMeta(): Promise<Meta> {
-  return (await cacheGet<Meta>(META, 60_000)) ?? { counts: {}, evictions: [] };
-}
-async function setCount(what: string, n: number) {
-  const meta = await readMeta();
-  if (meta.counts[what] === n) return;
-  await cacheSet(META, { ...meta, counts: { ...meta.counts, [what]: n } }, 365 * DAY, 60_000);
-}
-async function noteEvictions(what: string, found: number) {
-  const meta = await readMeta();
-  const had = meta.counts[what] ?? 0;
-  if (had > 10 && found < had * 0.9) {
-    const evictions = [...meta.evictions, { at: new Date().toISOString(), what, had, found }].slice(-10);
-    await cacheSet(META, { counts: { ...meta.counts, [what]: found }, evictions }, 365 * DAY, 60_000);
-  }
-}
-export async function evictionLog() {
-  return (await readMeta()).evictions;
-}
+export const artistStore = new FactStore<ArtistFacts>("artists");
+export const masterStore = new FactStore<number>("master-years");
+export const creditStore = new FactStore<ReleaseCredits>("credits");
 
 // --- fetching single facts from Discogs ---
 
