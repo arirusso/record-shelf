@@ -8,6 +8,7 @@ import { isVariousName } from "./filing/normalize";
 import { buildShelf, isVinyl } from "./filing/shelf";
 import { getCollection, type CollectionSnapshot } from "./store/collection";
 import { cacheGet, cacheSet } from "./store/cache";
+import { healthOf, type Health } from "./store/health";
 import {
   artistStore,
   composersOf,
@@ -90,12 +91,30 @@ export function missing(state: State, items: CollectionItem[] = state.snapshot.i
   return { artistIds: [...artistIds], masterIds: [...masterIds], releaseIds: [...releaseIds] };
 }
 
+export function health(state: State): Health {
+  const needed = missing({ ...state, artists: new Map(), masterYears: new Map(), credits: new Map() });
+  const want = missing(state);
+  const kind = (store: { status(): ReturnType<typeof artistStore.status> }, ids: "artistIds" | "masterIds" | "releaseIds") => {
+    const { startedEmptyAt, source, problem } = store.status();
+    return { needed: needed[ids].length, missing: want[ids].length, startedEmptyAt, source, problem };
+  };
+  return healthOf({
+    artists: kind(artistStore, "artistIds"),
+    originalYears: kind(masterStore, "masterIds"),
+    classicalCredits: kind(creditStore, "releaseIds"),
+  });
+}
+
 interface FillResult {
   artists: number;
   masters: number;
   credits: number;
+  failed: number;
   outOfTime: boolean;
 }
+
+/** Lookups that may fail in a row before the fill gives up: one bad record shouldn't stop it, an outage should. */
+const MAX_FAILURES_IN_A_ROW = 5;
 
 /** Fetches missing facts until done or out of time, saving as it goes. Mutates state. */
 export async function fill(
@@ -103,7 +122,7 @@ export async function fill(
   want: ReturnType<typeof missing>,
   opts: { deadline: number; reserve: number; saveEvery: number },
 ): Promise<FillResult> {
-  const result: FillResult = { artists: 0, masters: 0, credits: 0, outOfTime: false };
+  const result: FillResult = { artists: 0, masters: 0, credits: 0, failed: 0, outOfTime: false };
   const pending = {
     artists: new Map<number, ArtistFacts>(),
     masters: new Map<number, number>(),
@@ -120,9 +139,18 @@ export async function fill(
     pending.credits.clear();
   };
   let unsaved = 0;
+  let failedInARow = 0;
   const step = async (work: () => Promise<void>) => {
     if (Date.now() > opts.deadline) throw new OutOfTime("deadline");
-    await work();
+    try {
+      await work();
+    } catch (err) {
+      if (err instanceof OutOfTime || ++failedInARow >= MAX_FAILURES_IN_A_ROW) throw err;
+      result.failed++;
+      console.warn("lookup failed, skipped for now:", (err as Error).message);
+      return;
+    }
+    failedInARow = 0;
     if (++unsaved >= opts.saveEvery) {
       unsaved = 0;
       await save();
@@ -198,9 +226,9 @@ export async function settle(state: State, focus: CollectionItem[], deadline: nu
 
 const LOCK = "warm-lock";
 let warmingHere = false;
-export const warmStats = { runs: 0, artists: 0, masters: 0, credits: 0, lastRunAt: "" };
+export const warmStats = { runs: 0, artists: 0, masters: 0, credits: 0, failed: 0, lastRunAt: "" };
 
-/** Keeps filling the cache after the answer has been sent, for up to ~4 minutes. */
+/** Keeps filling the cache after the answer has been sent, for a few minutes. */
 export function warmInBackground(state: State): boolean {
   const want = missing(state);
   if (!want.artistIds.length && !want.masterIds.length && !want.releaseIds.length) return false;
@@ -208,23 +236,26 @@ export function warmInBackground(state: State): boolean {
   warmingHere = true;
   const work = (async () => {
     let more = false;
+    let locked = false;
     try {
       const lock = await cacheGet<{ until: number }>(LOCK, 5_000);
       if (lock && lock.until > Date.now()) return;
-      const seconds = Number(process.env.WARM_SECONDS || 240);
+      const seconds = Number(process.env.WARM_SECONDS || 200); // leaves room to save and hand over before the 300 s cap
       const deadline = Date.now() + seconds * 1000;
       await cacheSet(LOCK, { until: deadline }, seconds + 60, 5_000);
+      locked = true;
       const r = await fill(state, want, { deadline, reserve: 15, saveEvery: 25 });
       warmStats.runs++;
       warmStats.artists += r.artists;
       warmStats.masters += r.masters;
       warmStats.credits += r.credits;
+      warmStats.failed += r.failed;
       warmStats.lastRunAt = new Date().toISOString();
-      await cacheSet(LOCK, { until: 0 }, 300, 5_000);
       more = r.outOfTime;
     } catch (err) {
       console.error("warm-up failed:", err);
     } finally {
+      if (locked) await cacheSet(LOCK, { until: 0 }, 300, 5_000);
       warmingHere = false;
     }
     // After clearing the flag: the next run may land on this same instance.

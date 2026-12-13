@@ -34,7 +34,9 @@ which run, which row, between which two records. No tables on the phone unless a
   Returns them in shelf order with the records *still on the shelf* either side of each.
 - `get_collection(run, startsWith, offset, limit)`: the shelf in order, paged.
 - `get_release(releaseId)`: Discogs details plus where the user's copy files and why.
-- `shelf_status(warm)`: how complete the cached Discogs data is, and the review list.
+- `shelf_status(warm)`: how complete the stored Discogs data is, and the review list. If
+  `cache.state` is `cold`, the data is mostly missing: tell the user the order isn't reliable yet
+  and pass on `cache.warnings`.
 
 Results may carry:
 - `provisional`: Discogs data for that record is still loading, so the place may still change.
@@ -42,8 +44,9 @@ Results may carry:
 - `(place not final yet)` on a neighbour: same, for the neighbour.
 - `review`: a judgement call the rules made automatically (an alias, a possible stage name, a
   person/group Discogs doesn't specify). Mention it only when it matters to the question.
-- `stillLoading`: background filling is in progress. It only refines exact places: every record
-  in the collection can already be found, so never blame loading when a record isn't found. If
+- `stillLoading`: background filling is in progress. Usually it only refines exact places, but if it
+  says artists are missing, records can be under the wrong letter until they load. Every record in
+  the collection can already be found, so never blame loading when a record isn't found. If
   most answers are provisional, call `shelf_status` with `warm: true` once and tell the user it
   takes about 15 to 30 minutes the first time.
 - `assumedYouMeant`: nothing matched exactly, so the server answered for the closest name. Say

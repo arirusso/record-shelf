@@ -49,3 +49,15 @@ reasons in `data/exceptions.json`; the rules themselves are in `rules.md`.
 - **Launch scope:** only the main run is placed by the tools (`orderedRuns: ["main"]`). The 7" run
   and the friends & self section are found and named, but shelved by hand for now.
 - **Row estimate** waits until the main run has been physically re-ordered.
+
+## 2026-12-13: facts move to durable storage
+
+- **What happened:** three days after the first fill, the Runtime Cache was empty, with no deploy,
+  key change or expiry in between. Vercel documents that cache as evictable at any time. The log
+  meant to record evictions lived in the same cache, so it was lost too and the status looked clean.
+- **Change:** artist facts, original years and composer credits are kept in a private Vercel Blob
+  store. The Runtime Cache is now only the fallback, and still holds the collection snapshot, which
+  takes about 10 calls to rebuild. Shelf positions are still never stored.
+- **Status:** `shelf_status` reports `complete`, `filling` or `cold` from what the collection needs,
+  not from a log that can disappear.
+- **Warm-up:** one failed Discogs lookup no longer stops a run.

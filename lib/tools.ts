@@ -7,6 +7,7 @@ import { creditedLine, neighbours } from "./filing/shelf";
 import { confidentSuggestion, resolveOne, search, searchTextFor, suggest, type Suggestion } from "./match";
 import {
   exceptions,
+  health,
   loadState,
   missing,
   rateLimitRemaining,
@@ -20,7 +21,7 @@ import {
   warmStats,
   type State,
 } from "./service";
-import { composersOf, evictionLog, fetchRelease } from "./store/facts";
+import { composersOf, fetchRelease } from "./store/facts";
 import { SECTION_ORDER, type ShelfEntry } from "./types";
 
 const ANSWER_BUDGET_MS = 25_000;
@@ -62,7 +63,10 @@ function footer(state: State, warming: boolean) {
       ? {
           stillLoading:
             `${pending} Discogs lookups pending${warming ? ", filling in the background" : ""}. ` +
-            "This only affects exact places (marked provisional); every record can already be found.",
+            (want.artistIds.length
+              ? `${want.artistIds.length} of them are artists, so records marked provisional may be under the wrong letter. `
+              : "This only affects exact places (marked provisional). ") +
+            "Every record can already be found.",
         }
       : {}),
   };
@@ -296,7 +300,7 @@ export function registerTools(server: McpServer) {
     {
       title: "Cache and review status",
       description:
-        "How complete the Discogs data is, whether the cache lost anything, and the filing decisions worth the collector's " +
+        "How complete the Discogs data is, whether it was lost or is at risk (cache.state, cache.warnings), and the filing decisions worth the collector's " +
         "review (auto-detected aliases, possible stage names, unknown person/group, classical without composer). " +
         "Set warm=true to start filling the cache in the background (first-time setup takes ~15 minutes).",
       inputSchema: z.object({
@@ -335,6 +339,7 @@ export function registerTools(server: McpServer) {
           checkedAgainstDiscogs: state.snapshot.fetchedAt,
         },
         cache: {
+          ...health(state),
           artistsKnown: state.artists.size,
           originalYearsKnown: state.masterYears.size,
           classicalCreditsKnown: state.credits.size,
@@ -342,7 +347,6 @@ export function registerTools(server: McpServer) {
           estimatedMinutesToComplete: Math.ceil(pending / 50),
           backgroundFill: warming ? "running" : pending ? "not running" : "complete",
           provisionalRecords: shelf.filter((e) => isPlaced(e) && e.provisional.length).length,
-          evictionsDetected: await evictionLog(),
           thisInstance: { ...warmStats, discogsCalls: callsThisInstance, rateLimitRemaining: rateLimitRemaining() },
         },
         rowEstimate: row2StartReleaseId ? { row2StartsWith: row2StartReleaseId } : "not configured",

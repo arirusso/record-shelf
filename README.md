@@ -53,12 +53,14 @@ account, and Claude with custom connectors (claude.ai, desktop or mobile).
      only reads, but the token itself can change your account, so keep it in Vercel only.
    - `DISCOGS_USERNAME`: whose collection to shelve
    - `MCP_SECRET`: a long random string, e.g. from `openssl rand -hex 24`
-3. **Deploy**, then add a custom connector on claude.ai (Settings → Connectors) with the URL
+3. **Add storage:** in the project's Storage tab, create a Blob store with Private access and connect
+   it. Without it, Vercel can drop the Discogs data, and the order is unreliable while it reloads.
+4. **Deploy**, then add a custom connector on claude.ai (Settings → Connectors) with the URL
    `https://<your-project>.vercel.app/mcp/<MCP_SECRET>`. Anyone with this URL can query your
    shelf, so keep it private.
-4. **Add the skill:** zip [`skill/record-shelf`](skill/record-shelf) and upload it under
+5. **Add the skill:** zip [`skill/record-shelf`](skill/record-shelf) and upload it under
    Settings → Capabilities → Skills.
-5. **Ask:** "Where is …?" The first answers come quickly; the full shelf takes about half an hour
+6. **Ask:** "Where is …?" The first answers come quickly; the full shelf takes about half an hour
    to settle while it reads Discogs in the background.
 
 ## More

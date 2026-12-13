@@ -1,5 +1,6 @@
 // Two levels: this instance's memory (instant), then Vercel's runtime cache (shared, survives
-// redeploys, may evict). Everything stored here can be rebuilt from Discogs.
+// redeploys, but may drop anything at any time). Everything stored here can be rebuilt from Discogs;
+// what's slow to rebuild also goes to lib/store/durable.ts.
 
 import { getCache, type RuntimeCache } from "@vercel/functions";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -45,11 +46,6 @@ export async function cacheSet(key: string, value: unknown, ttlSeconds: number, 
   } catch (err) {
     console.warn(`runtime cache write failed for ${key}:`, err);
   }
-}
-
-/** Forgets the in-memory copy so the next read goes to the shared cache. */
-export function forgetLocal(key: string) {
-  memory.delete(key);
 }
 
 export const DAY = 24 * 60 * 60;

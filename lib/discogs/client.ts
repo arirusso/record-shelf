@@ -48,6 +48,7 @@ export async function discogsGet<T>(path: string, opts: GetOptions = {}): Promis
       method: "GET",
       headers: { Authorization: `Discogs token=${token}`, "User-Agent": USER_AGENT },
       cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
     });
     const left = res.headers.get("x-discogs-ratelimit-remaining");
     if (left !== null) {
