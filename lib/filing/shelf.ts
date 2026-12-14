@@ -3,7 +3,7 @@
 
 import { SECTION_ORDER, type CollectionItem, type FilingInput, type Identity, type Section, type ShelfEntry } from "../types";
 import { artistIdentity, personIdentity, VARIOUS } from "./identity";
-import { displayName, fileAsFiling, isVariousName, sortKey } from "./normalize";
+import { displayName, dropLeadingArticle, fileAsFiling, isVariousName, latinTitle, sortKey } from "./normalize";
 
 const VINYL_FORMATS = new Set(["Vinyl", "Flexi-disc", "Lathe Cut", "Acetate"]);
 const NOT_SEVEN = new Set(['12"', '10"', "LP"]);
@@ -107,6 +107,17 @@ function compareStrings(a: string, b: string): number {
 }
 
 /**
+ * What a title sorts by. At Various the title is the filing name, so it's treated like one: no leading
+ * article, and the Latin-script half of a parallel title. Elsewhere it only breaks ties within a year.
+ */
+function titleKey(entry: ShelfEntry, exceptions: FilingInput["exceptions"]): string {
+  const { title, releaseId } = entry.item;
+  const override = exceptions.releases[String(releaseId)]?.sortTitle;
+  if (override) return sortKey(override);
+  return entry.identity.key === VARIOUS.key ? sortKey(dropLeadingArticle(latinTitle(title))) : sortKey(title);
+}
+
+/**
  * A solo project files with the person only when the collector owns vinyl under two or more of their
  * names (Model 500 + Triple XXX → Atkins). With just one (Rhythim Is Rhythim, no other Derrick
  * May), it stays under its own name, until a second name arrives. Computed, never stored.
@@ -178,6 +189,9 @@ export function buildShelf(input: FilingInput): ShelfEntry[] {
       year = item.year;
       yearSource = "pressing";
       if (item.masterId && masterYear === undefined) provisional.push("original year not loaded yet");
+    } else if (input.exceptions.releases[String(item.releaseId)]?.year) {
+      year = input.exceptions.releases[String(item.releaseId)].year!;
+      yearSource = "exception";
     } else {
       year = 9999;
       yearSource = "unknown";
@@ -196,11 +210,12 @@ export function buildShelf(input: FilingInput): ShelfEntry[] {
     };
   });
 
+  const titles = new Map(entries.map((e) => [e, titleKey(e, input.exceptions)]));
   entries.sort((a, b) => {
     if (a.section !== b.section) return SECTION_ORDER.indexOf(a.section) - SECTION_ORDER.indexOf(b.section);
     if (a.identity.key !== b.identity.key) return compareStrings(a.identity.key, b.identity.key);
-    const ta = sortKey(a.item.title);
-    const tb = sortKey(b.item.title);
+    const ta = titles.get(a)!;
+    const tb = titles.get(b)!;
     if (a.identity.key !== VARIOUS.key && a.year !== b.year) return a.year - b.year;
     if (ta !== tb) return compareStrings(ta, tb);
     return a.item.releaseId - b.item.releaseId || a.item.instanceId - b.item.instanceId;

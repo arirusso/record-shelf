@@ -24,7 +24,8 @@ which run, which row, between which two records. No tables on the phone unless a
 - **For now only the main run is in shelf order.** For a 7" or a friends & self record the tools
   say which run it's in, without neighbours: tell the user to shelve it by hand. `shelf_status`
   lists the runs that are in order (`inShelfOrder`).
-- Various / Unknown Artist / No Artist file together at V, by title.
+- Various / Unknown Artist / No Artist file together at V, by title, ignoring a leading The/A/An. For
+  a title like "セガ… = Sega Game Music", the Latin-script part counts.
 
 ## Tools
 
@@ -105,6 +106,8 @@ When a filing question comes up (the user disagrees with a place, or something i
    - Artist files with another: `"<artist id>": { "name": "…", "fileWith": <other artist id>, "why": "…" }`
    - Person or group, when Discogs doesn't say: `"<artist id>": { "name": "…", "kind": "person" | "group", "why": "…" }`
    - One record: under `releases`, `"<release id>": { "title": "…", "fileAs": "…", "why": "…" }`
+   - One record with no year on Discogs: the same, with `"year": 1969` (the recording year)
+   - One record that should sort by a different title: the same, with `"sortTitle": "…"`
 5. Give the user the JSON snippet to paste into `data/exceptions.json` in the GitHub repo (the GitHub
    app or web editor works from the phone). Vercel redeploys on the commit; the new place applies
    within a minute or two.
@@ -113,6 +116,7 @@ If the choice is a general rule rather than one artist, also propose the wording
 
 Rules that are settled; don't reopen them unless the user does:
 - No separate classical section. Classical files by composer.
+- No separate non-music section. Spoken word and instruction records file in the main alphabet.
 - Groups are never filed under one member.
 - Collaborations file under the credited name the user owns most of; ties go to the first named.
 - 12" singles and EPs, 10"s and LP + bonus 7" all stay in the main run.
@@ -126,9 +130,6 @@ When there are many open questions (a review list, a big influx), interview the 
 few names at a time as multiple choice, one question per kind of decision, not open-ended prose.
 
 ## Row estimate
-
-Not set yet: the main run is about to be physically re-ordered, so there's no first record of row
-2 until that's done. Until then, don't mention rows.
 
 `data/shelf.json` holds the Discogs release ID of the first record on row 2. If the user says the
 rows changed ("row 2 now starts with X"), find X's release ID with `locate` and give the user the new

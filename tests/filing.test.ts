@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { artistIdentity } from "../lib/filing/identity";
-import { personFiling, phraseFiling, sortKey, transliterate } from "../lib/filing/normalize";
+import { dropLeadingArticle, latinTitle, personFiling, phraseFiling, sortKey, transliterate } from "../lib/filing/normalize";
 import { buildShelf, neighbours, sectionOf } from "../lib/filing/shelf";
 import type { ArtistFacts, CollectionItem, Exceptions, FilingInput, Format } from "../lib/types";
 import seedExceptions from "../data/exceptions.json";
@@ -96,6 +96,55 @@ describe("names", () => {
   it("transliterates Cyrillic", () => {
     expect(transliterate("Иосиф Уссер")).toBe("Iosif Usser");
     expect(personFiling("Иосиф Уссер").key).toBe("usser iosif");
+  });
+});
+
+describe("titles", () => {
+  it("drops a leading article only when something follows it", () => {
+    expect(["The Jasmine Isle", "A Day", "An Evening", "Acid Tracks", "Anthology", "A"].map(dropLeadingArticle))
+      .toEqual(["Jasmine Isle", "Day", "Evening", "Acid Tracks", "Anthology", "A"]);
+  });
+  it("uses the Latin-script part of a parallel title, whichever side it's on", () => {
+    expect(latinTitle("セガ・ゲーム・ミュージック VOL.3 = Sega Game Music Vol.3")).toBe("Sega Game Music Vol.3");
+    expect(latinTitle("Music For Nine Post Cards = ナイン・ポストカード")).toBe("Music For Nine Post Cards");
+    expect(latinTitle("Das Klavierwerk = The Piano Music")).toBe("Das Klavierwerk");
+  });
+  it("leaves other titles alone", () => {
+    expect(latinTitle("E=MC²")).toBe("E=MC²");
+    expect(latinTitle("ゲーム = ミュージック")).toBe("ゲーム = ミュージック");
+  });
+});
+
+describe("exceptions on file", () => {
+  // The real IDs and names from data/exceptions.json, with Discogs facts for the artists they point at.
+  const real = input([], {
+    artists: new Map([
+      group(41, "Autechre"), group(12209, "Ministry"), group(219389, "Wipers"), group(239092, "Dead Kennedys"),
+      person(10360, "Klaus Schulze"), person(28795, "Prince"),
+    ].map((f) => [f.id, f])),
+  });
+  it.each([
+    [49, "Gescom", "autechre"],
+    [35044, "Pailhead", "ministry"],
+    [257166, "Greg Sage", "wipers"],
+    [18791, "Richard Wahnfried", "schulze klaus"],
+    [96774, "Prince And The Revolution", "prince"],
+    [293267, "The Witch Trials", "dead kennedys"],
+    [1516830, "Matrix Metals", "mehran sam"],
+    [1827418, "Wingdings", "mehran sam"],
+    [1970001, "Джазовый Ансамбль Игоря Бриля", "bril igor"],
+    [60566, "A Bitch Named Johanna", "bitch named johanna"],
+  ])("%i %s → %s", (id, name, key) => expect(artistIdentity(id, name, real).key).toBe(key));
+
+  it.each([
+    [24597749, "khruangbin"],
+    [2493094, "sakamoto ryuichi"],
+    [1193216, "ives charles"],
+    [3848871, "usser iosif"],
+  ])("release %i → %s", (releaseId, key) => {
+    const [e] = buildShelf(input([item([[1, "Roy Ayers"]], "x", { releaseId, genres: ["Classical"] })]));
+    expect(e.identity.key).toBe(key);
+    expect(e.provisional).toEqual([]);
   });
 });
 
@@ -204,6 +253,40 @@ describe("shelf order", () => {
     ]));
     expect(shelf.map((e) => e.item.title)).toEqual(["Lifeline", "Afro Funk", "Mood Music", "Zulu Jive"]);
     expect(shelf[1].identity.display).toBe("Various");
+  });
+
+  it("sorts Various by title without the article, by the Latin part, or by the title on file", () => {
+    const various: [number, string][] = [[194, "Various"]];
+    const house = item(various, "The House Music Vol. 2 Album");
+    const shelf = buildShelf(input([
+      item(various, "Street Sounds"),
+      item(various, "セガ・ゲーム・ミュージック VOL.3 = Sega Game Music Vol.3"),
+      item(various, "Manhunter"),
+      item(various, "The Jasmine Isle"),
+      item(various, "Zulu Jive"),
+      house,
+    ], { exceptions: { artists: {}, releases: { [house.releaseId]: { title: house.title, sortTitle: "Trax House" } } } }));
+    expect(shelf.map((e) => e.item.title.slice(0, 11))).toEqual([
+      "The Jasmine", "Manhunter", "セガ・ゲーム・ミュージ", "Street Soun", "The House M", "Zulu Jive",
+    ]);
+  });
+
+  it("keeps articles when titles break a tie within an artist", () => {
+    const shelf = buildShelf(input(["The Bells", "Crossing"].map((t) => item([[1, "Roy Ayers"]], t))));
+    expect(shelf.map((e) => e.item.title)).toEqual(["Crossing", "The Bells"]);
+  });
+
+  it("uses the year on file only when Discogs has none", () => {
+    const none = item([[1, "Roy Ayers"]], "No year", { year: 0, masterId: 800 });
+    const dated = item([[1, "Roy Ayers"]], "Dated", { year: 1972 });
+    const later = item([[1, "Roy Ayers"]], "Later", { year: 1980 });
+    const year = (title: string) => ({ title, year: 1975 });
+    const onFile = { artists: {}, releases: { [none.releaseId]: year("No year"), [dated.releaseId]: year("Dated") } };
+    const shelf = (masterYear: number) =>
+      buildShelf(input([later, none, dated], { exceptions: onFile, masterYears: new Map([[800, masterYear]]) }))
+        .map((e) => [e.item.title, e.year, e.yearSource]);
+    expect(shelf(0)).toEqual([["Dated", 1972, "pressing"], ["No year", 1975, "exception"], ["Later", 1980, "pressing"]]);
+    expect(shelf(1990)[2]).toEqual(["No year", 1990, "master"]);
   });
 
   it("files a collaboration under the artist owned most", () => {

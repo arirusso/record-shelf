@@ -61,3 +61,15 @@ reasons in `data/exceptions.json`; the rules themselves are in `rules.md`.
 - **Status:** `shelf_status` reports `complete`, `filling` or `cold` from what the collection needs,
   not from a log that can disappear.
 - **Warm-up:** one failed Discogs lookup no longer stops a run.
+
+## 2026-12-14: decisions from the physical re-order
+
+- **The main run is in order on the shelves.** Row 2 starts with Kashif, so the tools now say which
+  row a record is on. The friends & self section is live, defined by its Discogs folder.
+- **Side projects and aliases** that belong with a main name were sent there one by one (Gescom with
+  Autechre, Richard Wahnfried with Klaus Schulze, and so on). They're exceptions, not a rule: groups
+  still keep their own name by default.
+- **Various sorts like a list of names:** no leading article, and the Latin-script half of a
+  parallel title. Within an artist, titles only break ties inside a year, so they stay as written.
+- **No year on Discogs:** the recording year is set by hand, and steps aside if Discogs gets a year.
+- **Non-music records** stay in the main alphabet.

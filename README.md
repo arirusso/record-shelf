@@ -47,7 +47,8 @@ You'll need a Discogs account with your collection on it, a free [Vercel](https:
 account, and Claude with custom connectors (claude.ai, desktop or mobile).
 
 1. **Fork this repo** and import it into Vercel. No build settings needed. The exceptions in
-   `data/exceptions.json` are one collection's calls: empty the lists to start fresh.
+   `data/exceptions.json` are one collection's calls: empty the lists to start fresh. In
+   `data/shelf.json`, set `row2StartReleaseId` and `separateFolder` to `null`, or to your own.
 2. **Add three environment variables** in Vercel:
    - `DISCOGS_TOKEN`: a personal access token (Discogs → Settings → Developers). The server
      only reads, but the token itself can change your account, so keep it in Vercel only.

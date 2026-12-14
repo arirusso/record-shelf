@@ -28,7 +28,7 @@ are still found and named by run, but get no neighbours until their run is added
 
 The friends & self section is defined by a Discogs collection folder: a record is in the section
 exactly when it's in that folder, so moving a record in or out happens on Discogs. `data/shelf.json`
-names the folder (`separateFolder`; `null` = no section) and what to call it (`separateLabel`).
+names the folder (`separateFolder`, currently "Friends & Self"; `null` = no section) and what to call it (`separateLabel`).
 Records in the section don't count toward "owns the most of" (see Collaborations), because they're
 shelved apart. The row estimate covers only the main run.
 
@@ -61,13 +61,20 @@ shelved apart. The row estimate covers only the main run.
   **Lorber**. The server detects this when the band's name starts with a member's full name.
 - Exceptions: Band of Gypsys → **Hendrix**; The Tony Williams Lifetime → **L** (as "Lifetime");
   Captain Beefheart & His Magic Band → **C**; Model 500 → **Atkins** (Discogs calls it a group);
-  Aerial M and Papa M → **Papa M**, for now.
+  Aerial M and Papa M → **Papa M**, for now. Side projects can be sent to the main name the same
+  way: Gescom → **Autechre**, Pailhead → **Ministry**, Greg Sage → **Wipers**.
 
 ## Classical
 
 Filed by composer, mixed in with everything else. There is no separate classical section. A
 record tagged Classical files under the composer credited on Discogs ("Composed By"). If Discogs
-lists no composer, it files by performer and shows up in the review list.
+lists no composer, it files by performer and shows up in the review list. An album shared by several
+composers can be sent to the most famous one by exception: New Music In Quarter-Tones → **Ives**.
+
+## Non-music
+
+Spoken word, instruction and other non-music records have no section of their own. They file
+normally in the main alphabet: an autogenic training LP by Iosif Usser → **Usser**.
 
 ## Collaborations, splits, mixed composers
 
@@ -76,12 +83,19 @@ the first-named. Aliases and leader bands count toward the person they file unde
 
 ## Various
 
-Various, Unknown Artist and No Artist all file together as **Various** at V, sorted by title.
+Various, Unknown Artist and No Artist all file together as **Various** at V, sorted by title:
+
+- Ignore a leading "The", "A" or "An": The Jasmine Isle → **J**.
+- For a parallel title ("X = Y" on Discogs), use the part in Latin script:
+  セガ・ゲーム・ミュージック … = Sega Game Music … → **S**.
+- A release exception can set the title to sort by (`sortTitle`).
 
 ## Within one filing name
 
 Chronological by original release year (the Discogs master's year, not the pressing year), then
-by title. Records without a master use their pressing year.
+by title. Records without a master use their pressing year. When Discogs has no year at all, use the
+recording year, set as a release exception (`year`): Herbie Hancock, Traces → 1969. Without one, the
+record goes last within its name.
 
 ## Row estimate
 
@@ -107,7 +121,8 @@ exception. Two kinds:
     "<id>":   { "name": "Band Of Gypsys", "fileWith": 110593, "why": "files with Jimi Hendrix" }
   },
   "releases": {
-    "<release id>": { "title": "...", "fileAs": "Hendrix, Jimi", "section": "main", "why": "..." }
+    "<release id>": { "title": "...", "fileAs": "Hendrix, Jimi", "section": "main", "why": "..." },
+    "<release id>": { "title": "...", "year": 1969, "sortTitle": "...", "why": "..." }
   }
 }
 ```
@@ -117,6 +132,8 @@ exception. Two kinds:
 - `fileWith` files an artist wherever another artist (by Discogs ID) files.
 - `kind` says whether an artist is a `"person"` (files by surname) or a `"group"` (files as
   written), for artists Discogs doesn't describe, e.g. `{ "name": "Laurie Spiegel", "kind": "person" }`.
+- `year` (releases only) is used only when Discogs has no year for the record; a Discogs year wins.
+- `sortTitle` (releases only) replaces the title for sorting. It's used exactly as given.
 - `why` records the decision in the collector's words.
 
 The list grows over time. When a new filing question comes up, the skill offers options,
