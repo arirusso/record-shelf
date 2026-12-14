@@ -65,6 +65,24 @@ export function dropLeadingThe(s: string): string {
   return s.replace(/^the\s+/i, "");
 }
 
+/** Drops a leading English article: "The Jasmine Isle" → "Jasmine Isle". For titles, not names. */
+export function dropLeadingArticle(s: string): string {
+  return s.replace(/^(the|an|a)\s+(?=\S)/i, "");
+}
+
+/** Mostly Latin letters, so "セガ・ゲーム VOL.3" doesn't count as Latin because of "VOL". */
+function mostlyLatin(s: string): boolean {
+  const letters = s.match(/\p{L}/gu) ?? [];
+  const latin = s.match(/\p{Script=Latin}/gu) ?? [];
+  return latin.length > 0 && latin.length * 2 > letters.length;
+}
+
+/** Discogs writes parallel titles as "X = Y". Returns the first part in Latin script, else the whole title. */
+export function latinTitle(title: string): string {
+  const parts = title.split(/\s+=\s+/);
+  return parts.length > 1 ? (parts.find(mostlyLatin) ?? title) : title;
+}
+
 const VARIOUS = new Set(["various", "unknown artist", "no artist"]);
 export function isVariousName(name: string): boolean {
   return VARIOUS.has(sortKey(stripDisambiguation(name)));

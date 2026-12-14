@@ -214,7 +214,88 @@
       "name": "Mr. Fingers",
       "fileAs": "Heard, Larry",
       "why": "Larry Heard's project, filed under Heard (for now)"
+    },
+    "49": {
+      "name": "Gescom",
+      "fileWith": 41,
+      "why": "Files with Autechre"
+    },
+    "35044": {
+      "name": "Pailhead",
+      "fileWith": 12209,
+      "why": "Files with Ministry"
+    },
+    "257166": {
+      "name": "Greg Sage",
+      "fileWith": 219389,
+      "why": "Files with Wipers"
+    },
+    "18791": {
+      "name": "Richard Wahnfried",
+      "fileWith": 10360,
+      "why": "Klaus Schulze's alias; files with Klaus Schulze"
+    },
+    "96774": {
+      "name": "Prince And The Revolution",
+      "fileWith": 28795,
+      "why": "Files with Prince"
+    },
+    "1516830": {
+      "name": "Matrix Metals",
+      "fileAs": "Mehran, Sam",
+      "why": "Sam Mehran's project; files under Mehran"
+    },
+    "1827418": {
+      "name": "Wingdings",
+      "fileAs": "Mehran, Sam",
+      "why": "Sam Mehran's project; files under Mehran"
+    },
+    "1970001": {
+      "name": "Джазовый Ансамбль Игоря Бриля",
+      "fileAs": "Bril, Igor",
+      "why": "Igor Bril's ensemble; a leader band files under the leader"
+    },
+    "60566": {
+      "name": "A Bitch Named Johanna",
+      "fileAs": "Bitch Named Johanna",
+      "why": "Ignore the leading A, so at B"
+    },
+    "293267": {
+      "name": "The Witch Trials",
+      "fileWith": 239092,
+      "why": "Files with Dead Kennedys (not in the collection yet)"
     }
   },
-  "releases": {}
+  "releases": {
+    "24597749": {
+      "title": "Ali",
+      "fileAs": "Khruangbin",
+      "why": "Vieux Farka Touré Et Khruangbin: files under Khruangbin"
+    },
+    "2493094": {
+      "title": "Neo-Plant",
+      "fileAs": "Sakamoto, Ryuichi",
+      "why": "Koharu Kisaragi's record files with Ryuichi Sakamoto"
+    },
+    "1193216": {
+      "title": "New Music In Quarter-Tones",
+      "fileAs": "Ives, Charles",
+      "why": "Four composers; files under the most famous"
+    },
+    "3848871": {
+      "title": "Аутогенная Тренировка От Вредных Привычек",
+      "fileAs": "Usser, Iosif",
+      "why": "Non-music (autogenic training); files under its author, not Beethoven"
+    },
+    "873339": {
+      "title": "Traces",
+      "year": 1969,
+      "why": "Discogs has no year; recording year"
+    },
+    "6763989": {
+      "title": "String Quartet In F Major (Rasumovsky)",
+      "year": 1963,
+      "why": "Discogs has no year; recording year"
+    }
+  }
 }

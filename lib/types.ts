@@ -70,6 +70,10 @@ export interface ReleaseException {
   fileAs?: string;
   fileWith?: number;
   section?: Section;
+  /** Original (or recording) year, used only when Discogs has none. */
+  year?: number;
+  /** Sort by this instead of the Discogs title, e.g. "House Music Vol. II". */
+  sortTitle?: string;
   why?: string;
 }
 
@@ -113,7 +117,7 @@ export interface ShelfEntry {
   identity: Identity;
   /** Year used for ordering within the artist. */
   year: number;
-  yearSource: "master" | "pressing" | "unknown";
+  yearSource: "master" | "pressing" | "exception" | "unknown";
   /** Credited artists as shown on Discogs, e.g. "Roy Ayers Ubiquity". */
   credited: string;
   provisional: string[];

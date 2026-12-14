@@ -5,11 +5,11 @@ reasoning behind past decisions is in `HISTORY.md`.
 
 ## Next
 
-- **Row estimate.** The main run is about to be physically re-ordered. Once it is, set
-  `row2StartReleaseId` in `data/shelf.json` to the first record on row 2.
-- **Friends & self section.** Create the Discogs collection folder, move the records into it, add
-  the ones not yet in the collection, then set `separateFolder` in `data/shelf.json`. A few gifted
-  records aren't on Discogs at all; they're shelved by hand unless someone submits them.
+- **Two exceptions to add once the records are in the collection** (they need the release ID):
+  Cooper/Lansky, CRI SD 402 → `fileAs` "Lansky, Paul"; House Music Vol. II → `sortTitle`
+  "House Music Vol. II".
+- **Friends & self records not on Discogs.** A few gifted records have no Discogs release; they're
+  shelved by hand unless someone submits them.
 
 ## Later
 

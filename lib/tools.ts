@@ -128,6 +128,8 @@ export function registerTools(server: McpServer) {
           const all = shelf.filter((e) => e.section === g[0].entry.section && e.identity.key === g[0].entry.identity.key);
           const span = neighbours(shelf, all[0], new Set(all));
           const placed = isPlaced(g[0].entry);
+          // Asked by artist: list everything under that name. Asked by title: just the matches.
+          const listed = g.some((h) => h.byArtist) ? all : g.map((h) => h.entry);
           return {
             ...(placed ? { filesUnder: g[0].entry.identity.display } : {}),
             run: runName(g[0].entry),
@@ -138,11 +140,11 @@ export function registerTools(server: McpServer) {
                   wholeGroupSitsBefore: near(span.after) ?? "(end of run)",
                 }
               : { place: NOT_PLACED }),
-            // Asked by artist: list everything under that name. Asked by title: just the matches.
-            matches: (g.some((h) => h.byArtist) ? all : g.map((h) => h.entry)).map((e) => {
+            matches: listed.map((e) => {
               const hit = g.find((h) => h.entry === e);
               return {
-                ...describe(e, undefined, all.length <= 12 ? shelf : undefined),
+                // A long list is already in shelf order, so it goes without neighbours to stay short.
+                ...describe(e, undefined, listed.length <= 12 ? shelf : undefined),
                 ...(hit?.via ? { matchedVia: hit.via } : {}),
               };
             }),
