@@ -134,6 +134,7 @@ describe("exceptions on file", () => {
     [1827418, "Wingdings", "mehran sam"],
     [1970001, "Джазовый Ансамбль Игоря Бриля", "bril igor"],
     [60566, "A Bitch Named Johanna", "bitch named johanna"],
+    [3130, "Nitro Deluxe", "nitro deluxe"],
   ])("%i %s → %s", (id, name, key) => expect(artistIdentity(id, name, real).key).toBe(key));
 
   it.each([
@@ -141,6 +142,7 @@ describe("exceptions on file", () => {
     [2493094, "sakamoto ryuichi"],
     [1193216, "ives charles"],
     [3848871, "usser iosif"],
+    [7386053, "lansky paul"],
   ])("release %i → %s", (releaseId, key) => {
     const [e] = buildShelf(input([item([[1, "Roy Ayers"]], "x", { releaseId, genres: ["Classical"] })]));
     expect(e.identity.key).toBe(key);
@@ -253,6 +255,17 @@ describe("shelf order", () => {
     ]));
     expect(shelf.map((e) => e.item.title)).toEqual(["Lifeline", "Afro Funk", "Mood Music", "Zulu Jive"]);
     expect(shelf[1].identity.display).toBe("Various");
+  });
+
+  it("sorts Sound Of Chicago ⠒ House Music ⠒ Vol. II at H in Various (exception on file)", () => {
+    const various: [number, string][] = [[194, "Various"]];
+    const shelf = buildShelf(input([
+      item(various, "Street Sounds U.K. Electro"),
+      item(various, "Sound Of Chicago ⠒ House Music ⠒ Vol. II", { releaseId: 55878 }),
+      item(various, "Golden Rain"),
+      item(various, "Manhunter"),
+    ]));
+    expect(shelf.map((e) => e.item.title.slice(0, 8))).toEqual(["Golden R", "Sound Of", "Manhunte", "Street S"]);
   });
 
   it("sorts Various by title without the article, by the Latin part, or by the title on file", () => {

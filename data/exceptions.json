@@ -264,6 +264,11 @@
       "name": "The Witch Trials",
       "fileWith": 239092,
       "why": "Files with Dead Kennedys (not in the collection yet)"
+    },
+    "3130": {
+      "name": "Nitro Deluxe",
+      "fileAs": "Nitro Deluxe",
+      "why": "Stage name; files as written, at N"
     }
   },
   "releases": {
@@ -296,6 +301,16 @@
       "title": "String Quartet In F Major (Rasumovsky)",
       "year": 1963,
       "why": "Discogs has no year; recording year"
+    },
+    "7386053": {
+      "title": "String Quartets (Quartet No. 6 / Quartet)",
+      "fileAs": "Lansky, Paul",
+      "why": "Two composers; files under Lansky, the better known"
+    },
+    "55878": {
+      "title": "Sound Of Chicago ⠒ House Music ⠒ Vol. II",
+      "sortTitle": "House Music Vol. II",
+      "why": "Files at H in Various as House Music Vol. II"
     }
   }
 }

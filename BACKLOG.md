@@ -5,9 +5,6 @@ reasoning behind past decisions is in `HISTORY.md`.
 
 ## Next
 
-- **Two exceptions to add once the records are in the collection** (they need the release ID):
-  Cooper/Lansky, CRI SD 402 → `fileAs` "Lansky, Paul"; House Music Vol. II → `sortTitle`
-  "House Music Vol. II".
 - **Friends & self records not on Discogs.** A few gifted records have no Discogs release; they're
   shelved by hand unless someone submits them.
 
