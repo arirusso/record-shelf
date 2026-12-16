@@ -35,6 +35,10 @@ Claude:  Model 500 is one of Juan Atkins's names, and you have records under thr
          of them, so they all file together under Atkins.
 ```
 
+It can also print QR labels for the outer sleeves of hard-to-identify records (Cyrillic or
+Japanese titles, blank labels, test pressings): eight to a Letter page, each with the artist and
+title, year, country and a QR code to the record's Discogs page. Ask for "QR labels for …".
+
 People file by surname, bands as written, solo projects with the person once you own more than
 one of their names, classical by composer, and each artist's records oldest first. The full rules
 are in [`rules.md`](rules.md); your own calls go in [`data/exceptions.json`](data/exceptions.json).
@@ -59,8 +63,9 @@ account, and Claude with custom connectors (claude.ai, desktop or mobile).
 4. **Deploy**, then add a custom connector on claude.ai (Settings → Connectors) with the URL
    `https://<your-project>.vercel.app/mcp/<MCP_SECRET>`. Anyone with this URL can query your
    shelf, so keep it private.
-5. **Add the skill:** zip [`skill/record-shelf`](skill/record-shelf) and upload it under
-   Settings → Capabilities → Skills.
+5. **Add the skills:** zip [`skill/record-shelf`](skill/record-shelf) and upload it under
+   Settings → Capabilities → Skills. For QR labels, do the same with
+   [`skill/record-shelf-labels`](skill/record-shelf-labels), and turn on code execution.
 6. **Ask:** "Where is …?" The first answers come quickly; the full shelf takes about half an hour
    to settle while it reads Discogs in the background.
 
