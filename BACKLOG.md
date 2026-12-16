@@ -10,6 +10,11 @@ reasoning behind past decisions is in `HISTORY.md`.
 
 ## Later
 
+- **A `label_data` tool for QR labels.** The labels skill picks each label's fields out of
+  `get_release` itself. A read-only tool returning the exact fields (romanised names, original
+  year, label name and catalog number as separate fields) would take that work off Claude and
+  stop a catalog number wrapping mid-way.
+
 - **Order the 7" run and the friends & self section.** Both are left out of the tools for now; add
   `"sevens"` and/or `"separate"` to `orderedRuns` in `data/shelf.json` once they're physically
   arranged. Decide then whether gifted 7"s stay in the section or join the 7" run.
