@@ -268,6 +268,19 @@ describe("shelf order", () => {
     expect(shelf.map((e) => e.item.title.slice(0, 8))).toEqual(["Golden R", "Sound Of", "Manhunte", "Street S"]);
   });
 
+  it("sorts the Melodiya frequency test record at F in Various by its English title (exception on file)", () => {
+    const noArtist: [number, string][] = [[118760, "No Artist"]];
+    const various: [number, string][] = [[194, "Various"]];
+    const shelf = buildShelf(input([
+      item(various, "Golden Rain"),
+      item(noArtist, "Для снятия частотных характеристик / Для снятия приведенных частотных характеристик", { releaseId: 39452216 }),
+      item(various, "Computer Music"),
+      item(noArtist, "Dragsters And Competition Cars In Action!"),
+      item(various, "Flute Music Of The Andes"),
+    ]));
+    expect(shelf.map((e) => e.item.title.slice(0, 8))).toEqual(["Computer", "Dragster", "Flute Mu", "Для снят", "Golden R"]);
+  });
+
   it("sorts Various by title without the article, by the Latin part, or by the title on file", () => {
     const various: [number, string][] = [[194, "Various"]];
     const house = item(various, "The House Music Vol. 2 Album");
