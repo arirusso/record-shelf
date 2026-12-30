@@ -202,9 +202,9 @@ describe("artists", () => {
   });
   it("a personal-looking name with a Discogs suffix files by surname", () =>
     expect(fileOf(106)).toMatchObject({ key: "example laura", display: "Example, Laura" }));
-  it("Big Gold Belt stays as written and flagged", () => {
+  it("Big Gold Belt stays as written, with nothing to review", () => {
     expect(fileOf(103)).toMatchObject({ key: "big gold belt", display: "Big Gold Belt", rule: "filed as written" });
-    expect(fileOf(103).review).toMatch(/filed as written/);
+    expect(fileOf(103).review).toBeUndefined();
   });
   it("a group whose first word is a given name stays as written: Molly Hatchet", () => {
     expect(fileOf(104)).toMatchObject({ key: "molly hatchet", display: "Molly Hatchet" });
@@ -217,6 +217,17 @@ describe("artists", () => {
       expect(artistIdentity(900, name, ctx).display).toBe(name);
     },
   );
+  it.each([
+    ["Klaus Example", true], // two words, given name not on the list
+    ["Mary-Ann Smith", true],
+    ["Ben Lee Smith", true], // longer, but starts with a given name
+    ["Big Gold Belt", false],
+    ["Seven Red Paper Boats", false],
+  ])("asks for review only when the name could be a person's: %s → %s", (name, flagged) => {
+    const ctx = input([], { artists: new Map([[900, { id: 900, name, kind: "unknown", aliases: [], members: [] }]]) });
+    expect(artistIdentity(900, name, ctx)).toMatchObject({ display: name, rule: "filed as written" });
+    expect(Boolean(artistIdentity(900, name, ctx).review)).toBe(flagged);
+  });
   it("an exception overrides the personal-name guess", () => {
     const file = (ex: { kind?: "group"; fileAs?: string }) =>
       artistIdentity(102, "Ben Blohowiak", input([], {

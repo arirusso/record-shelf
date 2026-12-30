@@ -105,11 +105,12 @@ ID of the first record on row 2. Everything before it is row 1. Leave it `null` 
 ## When Discogs doesn't say
 
 - When Discogs doesn't say whether an artist is a person or a group, a two-word name whose first word
-  is a common given name is treated as a person and filed by surname. Anything else is filed as
-  written and flagged for review. Ben Blohowiak → **Blohowiak, Ben**; Big Gold Belt → **B**, as
-  written.
-- Names treated as a person this way go on the review list too. An exception (`kind` or `fileAs`)
-  settles either case. "Doesn't say" means Discogs lists no real name, no groups and no members.
+  is a common given name is treated as a person and filed by surname: Ben Blohowiak → **Blohowiak,
+  Ben**. Anything else is filed as written: Big Gold Belt → **B**.
+- The review list gets the ones that could be a person: every two-word name, whichever way it was
+  filed, and longer names that start with a common given name. Other longer names, like Big Gold
+  Belt, aren't flagged. An exception (`kind` or `fileAs`) settles a flagged name.
+- "Doesn't say" means Discogs lists no real name, no groups and no members.
 - The given names are in `data/given-names.json`, taken from US Census data. Initials ("J. Smith"),
   hyphenated names and names of three or more words are never guessed.
 - A person whose Discogs real name shares no word with their name (Sun Ra, real name Herman Poole
