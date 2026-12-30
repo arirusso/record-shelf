@@ -35,6 +35,12 @@ function looksPersonal(name: string): boolean {
   return words.length === 2 && !/\p{Pd}/u.test(name) && GIVEN_NAMES.has(sortKey(words[0]));
 }
 
+/** Worth asking about: any two-word name, or a longer one that starts with a common given name. */
+function couldBePerson(name: string): boolean {
+  const shown = displayName(name);
+  return shown.split(/\s+/).length === 2 || GIVEN_NAMES.has(sortKey(shown).split(" ")[0]);
+}
+
 function fromException(id: number, ctx: Ctx, seen: Set<number>): Identity | null {
   const ex = ctx.exceptions.artists[String(id)];
   if (!ex) return null;
@@ -170,6 +176,8 @@ function decide(id: number, creditedName: string, ctx: Ctx, seen: Set<number>): 
   return {
     ...phrase,
     rule: "filed as written",
-    review: `${displayName(facts.name)}: Discogs doesn't say whether this is a person or a group; filed as written`,
+    review: couldBePerson(facts.name)
+      ? `${displayName(facts.name)}: Discogs doesn't say whether this is a person or a group; filed as written`
+      : undefined,
   };
 }
