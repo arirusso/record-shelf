@@ -61,6 +61,12 @@ const FACTS: ArtistFacts[] = [
   person(97, "Aphex Twin", { realname: "Richard David James", aliases: [{ id: 98, name: "Richard D. James" }] }),
   person(99, "The Untouchables", { realname: "Carl Kenneth Gonzalez" }),
   group(100, "Admiral Dele Abiodun & His Top Hitters Band"),
+  { id: 102, name: "Ben Blohowiak", kind: "unknown", aliases: [], members: [] },
+  { id: 103, name: "Big Gold Belt", kind: "unknown", aliases: [], members: [] },
+  group(104, "Molly Hatchet", [[105, "Danny Joe Brown"]]),
+  { id: 106, name: "Laura Example (2)", kind: "unknown", aliases: [], members: [] },
+  group(107, "Black Sabbath"),
+  group(108, "Blonde Redhead"),
   { id: 101, name: "Prince Nico Mbarga And His Rocafil Jazz", kind: "unknown", aliases: [], members: [] },
 ];
 
@@ -190,6 +196,36 @@ describe("artists", () => {
     expect(id.key).toBe("velvet moon");
     expect(id.review).toBeTruthy();
   });
+  it("unknown kind with a personal-looking name files by surname and stays on the review list", () => {
+    expect(fileOf(102)).toMatchObject({ key: "blohowiak ben", display: "Blohowiak, Ben" });
+    expect(fileOf(102).review).toMatch(/treated as a person: name looks personal/);
+  });
+  it("a personal-looking name with a Discogs suffix files by surname", () =>
+    expect(fileOf(106)).toMatchObject({ key: "example laura", display: "Example, Laura" }));
+  it("Big Gold Belt stays as written and flagged", () => {
+    expect(fileOf(103)).toMatchObject({ key: "big gold belt", display: "Big Gold Belt", rule: "filed as written" });
+    expect(fileOf(103).review).toMatch(/filed as written/);
+  });
+  it("a group whose first word is a given name stays as written: Molly Hatchet", () => {
+    expect(fileOf(104)).toMatchObject({ key: "molly hatchet", display: "Molly Hatchet" });
+    expect(fileOf(104).review).toBeUndefined();
+  });
+  it.each(["J. Smith", "Ben Lee Smith", "Mary-Ann Smith", "Ben Smith-Jones", "Ben Trio", "Ben"])(
+    "doesn't guess that %s is a person",
+    (name) => {
+      const ctx = input([], { artists: new Map([[900, { id: 900, name, kind: "unknown", aliases: [], members: [] }]]) });
+      expect(artistIdentity(900, name, ctx).display).toBe(name);
+    },
+  );
+  it("an exception overrides the personal-name guess", () => {
+    const file = (ex: { kind?: "group"; fileAs?: string }) =>
+      artistIdentity(102, "Ben Blohowiak", input([], {
+        exceptions: { ...exceptions, artists: { "102": { name: "Ben Blohowiak", ...ex } } },
+      }));
+    expect(file({ kind: "group" }).key).toBe("ben blohowiak");
+    expect(file({ kind: "group" }).review).toBeUndefined();
+    expect(file({ fileAs: "Silver Panthers" }).key).toBe("silver panthers");
+  });
   it("is provisional when the artist hasn't been looked up", () => {
     const id = artistIdentity(999, "The Unknowns", ctx);
     expect(id.key).toBe("unknowns");
@@ -240,6 +276,16 @@ describe("shelf order", () => {
     expect(sunshine.yearSource).toBe("master");
   });
 
+  it("shelves Ben Blohowiak between Black Sabbath and Blonde Redhead, on row 1", () => {
+    const shelf = buildShelf(input([
+      item([[108, "Blonde Redhead"]], "La Mia Vita Violenta"),
+      item([[102, "Ben Blohowiak"]], "The Silver Panthers Of Luna"),
+      item([[71, "The Cramps"]], "Row 2 starts here", { releaseId: 5 }),
+      item([[107, "Black Sabbath"]], "Born Again"),
+    ], { row2StartReleaseId: 5 }));
+    expect(shelf.map((e) => e.identity.display)).toEqual(["Black Sabbath", "Blohowiak, Ben", "Blonde Redhead", "Cramps"]);
+    expect(shelf[1]).toMatchObject({ section: "main", row: 1 });
+  });
   it("uses the pressing year, marked provisional, until the master year is loaded", () => {
     const [e] = buildShelf(input([item([[1, "Roy Ayers"]], "Ubiquity", { year: 2015, masterId: 7 })]));
     expect(e.yearSource).toBe("pressing");

@@ -1,5 +1,6 @@
 // Decides which filing name an artist (or composer) goes under. Pure; see rules.md.
 
+import givenNames from "../../data/given-names.json";
 import type { FilingInput, Identity } from "../types";
 import {
   displayName,
@@ -25,6 +26,14 @@ type Ctx = Pick<FilingInput, "artists" | "exceptions">;
 /** Names that are clearly groups even when Discogs lists no members. */
 const ENSEMBLE =
   /\b(orchestra|orchester|ensemble|gamelan|band|quartet|quintet|trio|choir|chorus|crew|collective|connection|group|singers|players|sound system|electronics)\b|&/i;
+
+const GIVEN_NAMES = new Set(givenNames.names);
+
+/** "Ben Blohowiak": exactly two words, no hyphens, the first a common given name. */
+function looksPersonal(name: string): boolean {
+  const words = displayName(name).split(/\s+/);
+  return words.length === 2 && !/\p{Pd}/u.test(name) && GIVEN_NAMES.has(sortKey(words[0]));
+}
 
 function fromException(id: number, ctx: Ctx, seen: Set<number>): Identity | null {
   const ex = ctx.exceptions.artists[String(id)];
@@ -150,6 +159,14 @@ function decide(id: number, creditedName: string, ctx: Ctx, seen: Set<number>): 
   const phrase = phraseFiling(facts.name);
   if (personFiling(facts.name).key === phrase.key) return { ...phrase, rule: "files as written" };
   if (ENSEMBLE.test(facts.name)) return { ...phrase, rule: "group: files under its own name" };
+  if (looksPersonal(facts.name)) {
+    const filing = personFiling(facts.name);
+    return {
+      ...filing,
+      rule: "treated as a person, by surname: name looks personal",
+      review: `${displayName(facts.name)}: Discogs doesn't say whether this is a person or a group; treated as a person: name looks personal`,
+    };
+  }
   return {
     ...phrase,
     rule: "filed as written",
