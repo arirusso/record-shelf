@@ -16,21 +16,21 @@ an LP and a CD counts as vinyl.
 
 - **Main run:** LPs, 10"s, 12" singles and EPs, and LPs that come with a bonus 7".
 - **7" run:** 7"s, multi-7" sets and 7" boxes, in their own separate run.
-- **Friends & self section** (optional): records friends gave the collector, plus the collector's
-  own releases, in every format, shelved apart from both runs. Records by friends that were
-  bought stay in the main or 7" run.
 
-All three use the same ordering rules.
+Both use the same ordering rules. Gifts from friends and the collector's own releases file in the
+main run like any other record when they're 12" or 10" (single, EP or LP). Those on 7" or other
+media stay outside it, shelved by hand.
 
 **For now only the main run is placed.** `orderedRuns` in `data/shelf.json` lists the runs the
-tools give places for (currently `["main"]`). Records in the 7" run and the friends & self section
-are still found and named by run, but get no neighbours until their run is added to the list.
+tools give places for (currently `["main"]`). Records in the 7" run are still found and named by
+run, but get no neighbours until their run is added to the list. The row estimate covers only the
+main run.
 
-The friends & self section is defined by a Discogs collection folder: a record is in the section
-exactly when it's in that folder, so moving a record in or out happens on Discogs. `data/shelf.json`
-names the folder (`separateFolder`, currently "Friends & Self"; `null` = no section) and what to call it (`separateLabel`).
-Records in the section don't count toward "owns the most of" (see Collaborations), because they're
-shelved apart. The row estimate covers only the main run.
+**Optional separate section** (not in use). One Discogs collection folder can be shelved apart from
+both runs, in every vinyl format. `data/shelf.json` names the folder (`separateFolder`; `null` = no
+section, the current setting) and what to call it (`separateLabel`). A record is in the section
+exactly when it's in that folder, so moving a record in or out happens on Discogs. Records in the
+section don't count toward "owns the most of" (see Collaborations), because they're shelved apart.
 
 ## Main order: alphabetical by filing name
 
