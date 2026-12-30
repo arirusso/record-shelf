@@ -73,3 +73,14 @@ reasons in `data/exceptions.json`; the rules themselves are in `rules.md`.
   parallel title. Within an artist, titles only break ties inside a year, so they stay as written.
 - **No year on Discogs:** the recording year is set by hand, and steps aside if Discogs gets a year.
 - **Non-music records** stay in the main alphabet.
+
+## 2026-12-30: friends & self records rejoin the main collection
+
+- **No more friends & self section.** Gifts from friends and the collector's own releases on 12" or
+  10" (single, EP or LP) now file in the main run by the same rules as everything else, replacing the
+  2026-12-09 decision to shelve them apart. `separateFolder` is `null`; the Discogs folder stays, but
+  no longer affects the order.
+- **7"s and other media stay outside.** The tools report a gifted 7" as part of the 7" run, which
+  they don't place yet, and still ignore CDs.
+- **They count toward "owns the most of"** again, like any other vinyl.
+- **The separate-section option stays in the code** for collections that want one.

@@ -5,7 +5,7 @@ reasoning behind past decisions is in `HISTORY.md`.
 
 ## Next
 
-- **Friends & self records not on Discogs.** A few gifted records have no Discogs release; they're
+- **Records not on Discogs.** A few gifted records have no Discogs release; they're
   shelved by hand unless someone submits them.
 
 ## Later
@@ -15,10 +15,9 @@ reasoning behind past decisions is in `HISTORY.md`.
   year, label name and catalog number as separate fields) would take that work off Claude and
   stop a catalog number wrapping mid-way.
 
-- **Order the 7" run and the friends & self section.** Both are left out of the tools for now; add
-  `"sevens"` and/or `"separate"` to `orderedRuns` in `data/shelf.json` once they're physically
-  arranged. Decide then whether gifted 7"s stay in the section or join the 7" run.
-- **CDs in the friends & self section.** Out of scope for now; the server only handles vinyl.
+- **Order the 7" run.** It's left out of the tools for now; add `"sevens"` to `orderedRuns` in
+  `data/shelf.json` once it's physically arranged. Decide then whether gifted 7"s, kept outside for
+  now, join it.
 - **Provisional filing calls to revisit:** Papa M (both of David Pajo's projects), Mr. Fingers under
   Heard, Three Generations at T. Each is marked "for now" or "probably" in its exception.
 

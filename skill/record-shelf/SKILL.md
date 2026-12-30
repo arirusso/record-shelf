@@ -17,11 +17,10 @@ which run, which row, between which two records. No tables on the phone unless a
 
 - **Main run**: LPs, 10"s, 12"s, and LPs with a bonus 7". Two long rows.
 - **7" run**: 7"s and 7" boxes, separate.
-- **Friends & self section** (if set up; `shelf_status` says): records friends gave the user, plus
-  the user's own releases, all formats together, shelved apart. A record is in it when it's in the
-  section's Discogs folder. Records by friends that the user bought stay in the main or 7" run.
+- Gifts from friends and the user's own releases file in the main run like any other record when
+  they're 12" or 10" (single, EP or LP). Those on 7" or other media are kept outside it, shelved by hand.
 - Alphabetical by filing name; within a name, by original year, then title.
-- **For now only the main run is in shelf order.** For a 7" or a friends & self record the tools
+- **For now only the main run is in shelf order.** For a 7" the tools
   say which run it's in, without neighbours: tell the user to shelve it by hand. `shelf_status`
   lists the runs that are in order (`inShelfOrder`).
 - Various / Unknown Artist / No Artist file together at V, by title, ignoring a leading The/A/An. For
@@ -77,7 +76,7 @@ After friends pull records out, the user lists or photographs the pile.
 2. Call `shelve` once with the whole pile.
 3. Reply as a numbered list in shelf order, one line each:
    `1. Cybotron – Clear → after Cybotron – Cosmic Cars, before Cybotron – R-9`
-   Group by run (main run first, then 7"s, then the friends & self section). When consecutive pile records go in the same gap,
+   Group by run (main run first, then 7"s). When consecutive pile records go in the same gap,
    say "put these together".
 4. List anything in `notFound`; offer the `didYouMean` options.
 
@@ -120,9 +119,8 @@ Rules that are settled; don't reopen them unless the user does:
 - Groups are never filed under one member.
 - Collaborations file under the credited name the user owns most of; ties go to the first named.
 - 12" singles and EPs, 10"s and LP + bonus 7" all stay in the main run.
-- The friends & self section holds gifts from friends and the user's own releases only. To move a
-  record in or out, the user changes its folder on Discogs (the connector is read-only); the
-  server picks it up within a minute.
+- No friends & self section. Gifts and the user's own releases on 12" or 10" (single, EP or LP) file in
+  the main run, whatever Discogs folder they're in; their 7"s and other media stay outside.
 - A solo project name goes under the person's surname only when the user owns two or more of that
   person's names (Model 500 + Triple XXX → Atkins); otherwise as written (Grouper at G).
 
