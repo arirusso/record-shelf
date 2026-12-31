@@ -28,6 +28,10 @@ export function sectionOf(item: CollectionItem, input?: Pick<FilingInput, "excep
   return hasSeven && !hasBigger ? "sevens" : "main";
 }
 
+export function isTestPressing(item: CollectionItem): boolean {
+  return item.formats.some((f) => f.descriptions.includes("Test Pressing"));
+}
+
 export function creditedLine(item: CollectionItem): string {
   const last = item.artists.length - 1;
   return item.artists
@@ -218,6 +222,10 @@ export function buildShelf(input: FilingInput): ShelfEntry[] {
     const tb = titles.get(b)!;
     if (a.identity.key !== VARIOUS.key && a.year !== b.year) return a.year - b.year;
     if (ta !== tb) return compareStrings(ta, tb);
+    // Copies of the same record: Various only gets here by title, so compare the year there too.
+    if (a.year !== b.year) return a.year - b.year;
+    const testFirst = Number(isTestPressing(b.item)) - Number(isTestPressing(a.item));
+    if (testFirst) return testFirst;
     return a.item.releaseId - b.item.releaseId || a.item.instanceId - b.item.instanceId;
   });
 

@@ -11,6 +11,7 @@ import seedExceptions from "../data/exceptions.json";
 const LP: Format = { name: "Vinyl", qty: 1, descriptions: ["LP", "Album"] };
 const SEVEN: Format = { name: "Vinyl", qty: 1, descriptions: ['7"', "45 RPM", "Single"] };
 const TWELVE: Format = { name: "Vinyl", qty: 1, descriptions: ['12"', "33 ⅓ RPM", "EP"] };
+const TEST_PRESSING: Format = { name: "Vinyl", qty: 1, descriptions: ['12"', "Test Pressing"] };
 const TEN: Format = { name: "Vinyl", qty: 1, descriptions: ['10"', "Album"] };
 const CD: Format = { name: "CD", qty: 1, descriptions: ["Album"] };
 
@@ -359,6 +360,33 @@ describe("shelf order", () => {
     expect(shelf.map((e) => e.item.title)).toEqual(["Crossing", "The Bells"]);
   });
 
+  describe("copies of the same record", () => {
+    const order = (items: CollectionItem[], extra: Partial<FilingInput> = {}) =>
+      buildShelf(input(items, extra)).map((e) => e.item.releaseId);
+    const copy = (releaseId: number, format: Format, opts: Partial<CollectionItem> = {}, title = "Scraped & Buttered") =>
+      item([[1, "Roy Ayers"]], title, { releaseId, formats: [format], ...opts });
+
+    it.each([[10, 20], [20, 10]])("files a test pressing first, whatever the release IDs (test %i, regular %i)", (test, regular) => {
+      const same = { masterId: 7 };
+      const extra = { masterYears: new Map([[7, 2012]]) };
+      expect(order([copy(regular, TWELVE, same), copy(test, TEST_PRESSING, same)], extra)).toEqual([test, regular]);
+      expect(order([copy(test, TEST_PRESSING, same), copy(regular, TWELVE, same)], extra)).toEqual([test, regular]);
+    });
+    it("orders other copies by release ID, as before", () => {
+      expect(order([copy(20, TWELVE), copy(10, TWELVE)])).toEqual([10, 20]);
+      expect(order([copy(20, TEST_PRESSING), copy(10, TEST_PRESSING)])).toEqual([10, 20]);
+    });
+    it("still sorts a test pressing of a different title by title", () =>
+      expect(order([copy(10, TEST_PRESSING, {}, "Zebra"), copy(20, TWELVE, {}, "Apple")])).toEqual([20, 10]));
+    it("still sorts a test pressing from a later year by year", () =>
+      expect(order([copy(10, TEST_PRESSING, { year: 2013 }), copy(20, TWELVE, { year: 2012 })])).toEqual([20, 10]));
+    it("needs the same year at Various too", () => {
+      const various = (releaseId: number, format: Format, year: number) =>
+        item([[194, "Various"]], "Sampler", { releaseId, formats: [format], year });
+      expect(order([various(10, TWELVE, 2001), various(20, TEST_PRESSING, 2001)])).toEqual([20, 10]);
+      expect(order([various(10, TWELVE, 2001), various(20, TEST_PRESSING, 2002), various(30, TWELVE, 2002)])).toEqual([10, 20, 30]);
+    });
+  });
   it("uses the year on file only when Discogs has none", () => {
     const none = item([[1, "Roy Ayers"]], "No year", { year: 0, masterId: 800 });
     const dated = item([[1, "Roy Ayers"]], "Dated", { year: 1972 });

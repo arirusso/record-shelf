@@ -97,6 +97,10 @@ by title. Records without a master use their pressing year. When Discogs has no 
 recording year, set as a release exception (`year`): Herbie Hancock, Traces → 1969. Without one, the
 record goes last within its name.
 
+When the same title by the same name appears more than once in the same year, test pressings file
+before the regular release. Discogs marks them "Test Pressing" in the format. Copies that still tie go
+by Discogs release ID.
+
 ## Row estimate
 
 There are two long rows in the main run. `data/shelf.json` holds one value: the Discogs release
